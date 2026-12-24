@@ -1,0 +1,607 @@
+[
+  {
+    "model_id": "bpnet",
+    "name": "BPNet",
+    "version": {
+      "value": "NR (original paper); BPNet-OSKN (Kipoi)",
+      "status": "NR",
+      "source": "BP-net.pdf p.16 Data availability"
+    },
+    "model_role": "task_specific_predictor",
+    "prediction_domain": "dna_tfbs_profile",
+    "architecture_family": "CNN",
+    "problem_addressed": "Predicting base-resolution, strand-specific TF binding profiles and total read counts from raw DNA sequence and discovering soft motif syntax.",
+    "prediction_tasks": [
+      "Base-resolution strand-specific ChIP-nexus/ChIP-seq profile prediction",
+      "Total log read count regression"
+    ],
+    "input_modality": "DNA sequence (one-hot encoded A/C/G/T) + experimental bias control track (PATCH-CAP / input)",
+    "input_length": {
+      "value": "1,000 bp (1 kb)",
+      "status": "Reported",
+      "source": "BP-net.pdf p.2, p.3 Fig.1d, p.14-15"
+    },
+    "output_type": "Base-resolution strand-specific profile logits + total log read counts per TF head",
+    "organisms": {
+      "pretraining": {
+        "value": "NA",
+        "status": "NA"
+      },
+      "training": {
+        "value": "Mus musculus",
+        "status": "Reported",
+        "source": "BP-net.pdf p.14-15"
+      },
+      "fine_tuning": {
+        "value": "NA",
+        "status": "NA"
+      },
+      "evaluation": {
+        "value": "Mus musculus",
+        "status": "Reported",
+        "source": "BP-net.pdf p.3, p.15"
+      },
+      "biological_study": {
+        "value": "Mus musculus (mESC R1)",
+        "status": "Reported",
+        "source": "BP-net.pdf p.14"
+      },
+      "cross_species_applicability": {
+        "value": "General sequence-to-profile architecture; original study trained/evaluated only in Mus musculus.",
+        "status": "Reported",
+        "source": "BP-net.pdf p.14-16"
+      }
+    },
+    "paper": {
+      "title": "Base-resolution models of transcription-factor binding reveal soft motif syntax",
+      "authors": "Avsec \u017d, Weilert M, Shrikumar A, Krueger S, Alexandari A, Dalal K, Fropf R, McAnany C, Gagneur J, Kundaje A, Zeitlinger J",
+      "year": 2021,
+      "journal": "Nature Genetics",
+      "publication_status": "Published",
+      "doi": "10.1038/s41588-021-00782-6",
+      "pmid": "33603233",
+      "arxiv_id": null,
+      "url": "https://doi.org/10.1038/s41588-021-00782-6"
+    },
+    "links": {
+      "source_code_url": "https://github.com/kundajelab/bpnet",
+      "source_code_platform": "GitHub",
+      "archive_url": "https://doi.org/10.5281/zenodo.3371163",
+      "pretrained_model_url": "http://kipoi.org/models/BPNet-OSKN/",
+      "web_server_url": null,
+      "pypi_package": "bpnet"
+    }
+  },
+  {
+    "model_id": "virtual_chipseq",
+    "name": "Virtual ChIP-seq",
+    "version": {
+      "value": "1.0.0 (archived software)",
+      "status": "Reported",
+      "source": "Zenodo record 1066928"
+    },
+    "model_role": "task_specific_predictor",
+    "prediction_domain": "dna_tfbs_bin",
+    "architecture_family": "MLP",
+    "problem_addressed": "Predicting chromatin factor binding in new cell types without requiring new ChIP-seq in the target cell type.",
+    "prediction_tasks": [
+      "200-bp genomic bin TF binding classification across cell types"
+    ],
+    "input_modality": "Multi-omic features: (1) RNA-seq gene expression correlation score, (2) existing ChIP-seq binding evidence, (3) chromatin accessibility (DNase-seq/ATAC-seq), (4) PhastCons genomic conservation, (5) JASPAR sequence motif scores (where available, up to 7 motifs).",
+    "inference_requirements": "New cell type requires only matched RNA-seq and chromatin accessibility (DNase-seq/ATAC-seq); existing ChIP-seq, PhastCons, and motifs are reference/training features.",
+    "input_length": {
+      "value": "200-bp genomic bins (50-bp sliding window; flanking gene expression features)",
+      "status": "Reported",
+      "source": "VIRTUAL-ChIP-seq.pdf p.14-16"
+    },
+    "output_type": "Posterior probability of TF binding per 200-bp genomic bin",
+    "organisms": {
+      "pretraining": {
+        "value": "NA",
+        "status": "NA"
+      },
+      "training": {
+        "value": "Homo sapiens",
+        "status": "Reported",
+        "source": "VIRTUAL-ChIP-seq.pdf p.3, p.16"
+      },
+      "fine_tuning": {
+        "value": "NA",
+        "status": "NA"
+      },
+      "evaluation": {
+        "value": "Homo sapiens",
+        "status": "Reported",
+        "source": "VIRTUAL-ChIP-seq.pdf p.3, p.11"
+      },
+      "biological_study": {
+        "value": "Homo sapiens (ENCODE, CistromeDB, Roadmap Epigenomics 33 tissues)",
+        "status": "Reported",
+        "source": "VIRTUAL-ChIP-seq.pdf p.2-3, p.11"
+      },
+      "cross_species_applicability": {
+        "value": "Trained and validated in Homo sapiens only in original study.",
+        "status": "Reported",
+        "source": "VIRTUAL-ChIP-seq.pdf p.3"
+      }
+    },
+    "paper": {
+      "title": "Virtual ChIP-seq: predicting transcription factor binding by learning from the transcriptome",
+      "authors": "Karimzadeh M, Hoffman MM",
+      "year": 2022,
+      "journal": "Genome Biology",
+      "publication_status": "Published",
+      "doi": "10.1186/s13059-022-02690-2",
+      "pmid": "35681214",
+      "arxiv_id": null,
+      "url": "https://doi.org/10.1186/s13059-022-02690-2"
+    },
+    "links": {
+      "source_code_url": "https://www.hoffmanlab.org/proj/virchip/",
+      "source_code_platform": "Project Page (Bitbucket link 404)",
+      "archive_url": "https://zenodo.org/records/1066928",
+      "pretrained_model_url": null,
+      "web_server_url": null,
+      "pypi_package": null
+    }
+  },
+  {
+    "model_id": "dnabert",
+    "name": "DNABERT",
+    "version": {
+      "value": "1.0 (variants: 3-mer, 4-mer, 5-mer, 6-mer)",
+      "status": "Reported",
+      "source": "jerryji1993/DNABERT README & DNABERT-2 p.7-8"
+    },
+    "model_role": "foundation_model",
+    "prediction_domain": "dna_foundation",
+    "architecture_family": "Transformer",
+    "problem_addressed": "Pre-trained bidirectional Transformer language model for DNA sequences enabling fine-tuning on promoters, splice sites, and TFBS prediction.",
+    "prediction_tasks": [
+      "Masked language modeling (pretraining)",
+      "Promoter detection",
+      "Splice site prediction",
+      "TFBS binary classification (ENCODE 690 / GUE)"
+    ],
+    "input_modality": "DNA sequence (overlapping k-mer tokens, k in {3, 4, 5, 6})",
+    "input_length": {
+      "value": "512 tokens (max_position_embeddings=512)",
+      "status": "Reported",
+      "source": "HuggingFace DNA_bert_6 config.json"
+    },
+    "output_type": "Contextual token/sequence embeddings and task-specific classification logits",
+    "organisms": {
+      "pretraining": {
+        "value": "Homo sapiens (GRCh38)",
+        "status": "Reported",
+        "source": "DNABERT-2 p.7 & seed_data.py"
+      },
+      "training": {
+        "value": "Homo sapiens (GRCh38)",
+        "status": "Reported",
+        "source": "DNABERT-2 p.7"
+      },
+      "fine_tuning": {
+        "value": "Homo sapiens (ENCODE) & Mus musculus (GUE TF-M)",
+        "status": "Reported",
+        "source": "DNABERT-2 p.7, p.9"
+      },
+      "evaluation": {
+        "value": "Homo sapiens, Mus musculus, Yeast, Virus (GUE)",
+        "status": "Reported",
+        "source": "DNABERT-2 Table 1 & Table 4 p.7,9"
+      },
+      "biological_study": {
+        "value": "Homo sapiens",
+        "status": "Reported",
+        "source": "DNABERT-2 p.7"
+      },
+      "cross_species_applicability": {
+        "value": "Demonstrated transfer to mouse, yeast, and viral tasks in GUE despite human-only pretraining.",
+        "status": "Reported",
+        "source": "DNABERT-2 Table 4 p.9"
+      }
+    },
+    "paper": {
+      "title": "DNABERT: pre-trained Bidirectional Encoder Representations from Transformers model for DNA-language in genome",
+      "authors": "Ji Y, Zhou Z, Liu H, Davuluri RV",
+      "year": 2021,
+      "journal": "Bioinformatics",
+      "publication_status": "Published",
+      "doi": "10.1093/bioinformatics/btab083",
+      "pmid": "33538820",
+      "arxiv_id": null,
+      "url": "https://doi.org/10.1093/bioinformatics/btab083"
+    },
+    "links": {
+      "source_code_url": "https://github.com/jerryji1993/DNABERT",
+      "source_code_platform": "GitHub",
+      "archive_url": null,
+      "pretrained_model_url": "https://huggingface.co/zhihan1996/DNA_bert_6",
+      "web_server_url": null,
+      "pypi_package": null
+    }
+  },
+  {
+    "model_id": "dnabert2",
+    "name": "DNABERT-2",
+    "version": {
+      "value": "2.0",
+      "status": "Reported",
+      "source": "dnabert2.pdf & MAGICS-LAB/DNABERT_2"
+    },
+    "model_role": "foundation_model",
+    "prediction_domain": "dna_foundation",
+    "architecture_family": "Transformer",
+    "problem_addressed": "Efficient multi-species DNA foundation model replacing k-mer tokenization with BPE and removing fixed 512-token limits via ALiBi and FlashAttention.",
+    "prediction_tasks": [
+      "Masked language modeling (pretraining)",
+      "GUE 28-dataset / GUE+ 36-dataset multi-species genomic benchmarks including TF-H and TF-M"
+    ],
+    "input_modality": "DNA sequence (Byte Pair Encoding, vocab_size=4,096)",
+    "input_length": {
+      "value": "Variable / arbitrary length via ALiBi (tested 70\u201310,000 bp on GUE/GUE+; config alibi_starting_size=512)",
+      "status": "Variable",
+      "source": "dnabert2.pdf p.2, p.7 & HF config.json"
+    },
+    "output_type": "Contextual BPE token/sequence embeddings and classification logits",
+    "organisms": {
+      "pretraining": {
+        "value": "Multi-species (human + 135/850 genomes across species)",
+        "status": "Reported",
+        "source": "dnabert2.pdf p.2"
+      },
+      "training": {
+        "value": "Multi-species",
+        "status": "Reported",
+        "source": "dnabert2.pdf p.2"
+      },
+      "fine_tuning": {
+        "value": "Homo sapiens, Mus musculus, Yeast, Virus, Fungi (GUE/GUE+)",
+        "status": "Reported",
+        "source": "dnabert2.pdf Table 1-2 p.7"
+      },
+      "evaluation": {
+        "value": "Homo sapiens, Mus musculus, Yeast, Virus, Fungi",
+        "status": "Reported",
+        "source": "dnabert2.pdf Table 1-2,4 p.7,9"
+      },
+      "biological_study": {
+        "value": "Multi-species",
+        "status": "Reported",
+        "source": "dnabert2.pdf p.1-2"
+      },
+      "cross_species_applicability": {
+        "value": "Natively multi-species across mammals, fungi, yeast, and viruses.",
+        "status": "Reported",
+        "source": "dnabert2.pdf p.2, p.7"
+      }
+    },
+    "paper": {
+      "title": "DNABERT-2: Efficient Foundation Model and Benchmark for Multi-Species Genome",
+      "authors": "Zhou Z, Ji Y, Li W, Dutta P, Davuluri R, Liu H",
+      "year": 2024,
+      "journal": "ICLR 2024 (arXiv:2306.15006, 2023)",
+      "publication_status": "Published (ICLR 2024)",
+      "doi": null,
+      "pmid": null,
+      "arxiv_id": "2306.15006",
+      "url": "https://arxiv.org/abs/2306.15006"
+    },
+    "links": {
+      "source_code_url": "https://github.com/MAGICS-LAB/DNABERT_2",
+      "source_code_platform": "GitHub",
+      "archive_url": null,
+      "pretrained_model_url": "https://huggingface.co/zhihan1996/DNABERT-2-117M",
+      "web_server_url": null,
+      "pypi_package": null
+    }
+  },
+  {
+    "model_id": "bert_tfbs",
+    "name": "BERT-TFBS",
+    "version": {
+      "value": "1.0 (variants: BERT-TFBS-v1, BERT-TFBS-v2, BERT-TFBS)",
+      "status": "Reported",
+      "source": "BERT-TFBS PDF p.8"
+    },
+    "model_role": "task_specific_predictor",
+    "prediction_domain": "dna_tfbs_bin",
+    "architecture_family": "Hybrid",
+    "pretrained_backbone": "DNABERT-2 (zhihan1996/DNABERT-2-117M)",
+    "learning_paradigm": "Transfer learning (pretrained DNABERT-2 + CNN + CBAM)",
+    "problem_addressed": "Predicting TFBSs solely from DNA sequences by combining pretrained DNABERT-2 representations with multi-branch CNN and CBAM attention.",
+    "prediction_tasks": [
+      "Binary TFBS classification on 165 ENCODE ChIP-seq datasets"
+    ],
+    "input_modality": "DNA sequence (BPE tokens via DNABERT-2)",
+    "input_length": {
+      "value": "101-bp ChIP-seq sequence windows (Zeng et al. 165 ENCODE datasets)",
+      "status": "Reported",
+      "source": "BERT-TFBS PDF p.2, p.7"
+    },
+    "output_type": "Binary TFBS binding probability",
+    "organisms": {
+      "pretraining": {
+        "value": "Multi-species (inherited from DNABERT-2)",
+        "status": "Reported",
+        "source": "BERT-TFBS PDF p.2-3"
+      },
+      "training": {
+        "value": "Homo sapiens (165 ENCODE ChIP-seq)",
+        "status": "Reported",
+        "source": "BERT-TFBS PDF p.2"
+      },
+      "fine_tuning": {
+        "value": "Homo sapiens",
+        "status": "Reported",
+        "source": "BERT-TFBS PDF p.2"
+      },
+      "evaluation": {
+        "value": "Homo sapiens (165 ENCODE ChIP-seq)",
+        "status": "Reported",
+        "source": "BERT-TFBS PDF p.8-9"
+      },
+      "biological_study": {
+        "value": "Homo sapiens",
+        "status": "Reported",
+        "source": "BERT-TFBS PDF p.2"
+      },
+      "cross_species_applicability": {
+        "value": "Uses multi-species DNABERT-2 backbone, though evaluated on human ENCODE datasets.",
+        "status": "Derived",
+        "source": "BERT-TFBS PDF p.2"
+      }
+    },
+    "paper": {
+      "title": "BERT-TFBS: a novel BERT-based model for predicting transcription factor binding sites by transfer learning",
+      "authors": "Wang K, Zeng X, Zhou J, Liu F, Luan X, Wang X",
+      "year": 2024,
+      "journal": "Briefings in Bioinformatics",
+      "publication_status": "Published",
+      "doi": "10.1093/bib/bbae195",
+      "pmid": null,
+      "arxiv_id": null,
+      "url": "https://doi.org/10.1093/bib/bbae195"
+    },
+    "links": {
+      "source_code_url": "https://github.com/ZX1998-12/BERT-TFBS",
+      "source_code_platform": "GitHub",
+      "archive_url": null,
+      "pretrained_model_url": "https://huggingface.co/zhihan1996/DNABERT-2-117M",
+      "web_server_url": null,
+      "pypi_package": null
+    }
+  },
+  {
+    "model_id": "tfbs_finder",
+    "name": "TFBS-Finder",
+    "version": {
+      "value": "1.0 (arXiv:2502.01311v1; published in Scientific Reports 2026)",
+      "status": "Reported",
+      "source": "TFBS-Finder PDF p.1 & CrossRef 10.1038/s41598-026-37483-1"
+    },
+    "model_role": "task_specific_predictor",
+    "prediction_domain": "dna_tfbs_bin",
+    "architecture_family": "Hybrid",
+    "pretrained_backbone": "DNABERT (5-mer optimal in Scientific Reports 2026 Table 1)",
+    "learning_paradigm": "Transfer learning (DNABERT + CNN + MCBAM + MSCA)",
+    "problem_addressed": "Predicting TFBSs from DNA sequence using DNABERT embeddings refined by CNN, Modified CBAM (spatial-before-channel), and Multi-Scale Convolutions with Attention (MSCA).",
+    "prediction_tasks": [
+      "Binary TFBS classification on 165 ENCODE ChIP-seq datasets"
+    ],
+    "input_modality": "DNA sequence (k-mer tokens via DNABERT, k=5 selected)",
+    "input_length": {
+      "value": "101-bp ChIP-seq sequence windows (165 ENCODE datasets)",
+      "status": "Reported",
+      "source": "TFBS-Finder PDF p.1-2"
+    },
+    "output_type": "Binary TFBS binding probability",
+    "organisms": {
+      "pretraining": {
+        "value": "Homo sapiens (inherited from DNABERT)",
+        "status": "Reported",
+        "source": "TFBS-Finder PDF p.3"
+      },
+      "training": {
+        "value": "Homo sapiens (165 ENCODE ChIP-seq)",
+        "status": "Reported",
+        "source": "TFBS-Finder PDF p.1"
+      },
+      "fine_tuning": {
+        "value": "Homo sapiens",
+        "status": "Reported",
+        "source": "TFBS-Finder PDF p.1"
+      },
+      "evaluation": {
+        "value": "Homo sapiens (165 ENCODE ChIP-seq)",
+        "status": "Reported",
+        "source": "TFBS-Finder PDF & SciRep Table 2"
+      },
+      "biological_study": {
+        "value": "Homo sapiens",
+        "status": "Reported",
+        "source": "TFBS-Finder PDF p.1"
+      },
+      "cross_species_applicability": {
+        "value": "Evaluated on human ENCODE ChIP-seq datasets only.",
+        "status": "Reported",
+        "source": "TFBS-Finder PDF p.1"
+      }
+    },
+    "paper": {
+      "title": "TFBS-Finder: Deep Learning-based Model with DNABERT and Convolutional Networks to Predict Transcription Factor Binding Sites",
+      "authors": "Ghosh N, Dutta P, Santoni D (published 2026 author order: Dutta P, Ghosh N, Santoni D)",
+      "year": 2026,
+      "journal": "Scientific Reports (2026) / arXiv:2502.01311 (2025)",
+      "publication_status": "Published (DOI 10.1038/s41598-026-37483-1; preprint arXiv:2502.01311)",
+      "doi": "10.1038/s41598-026-37483-1",
+      "pmid": null,
+      "arxiv_id": "2502.01311",
+      "url": "https://doi.org/10.1038/s41598-026-37483-1"
+    },
+    "links": {
+      "source_code_url": "https://github.com/NimishaGhosh/TFBS-Finder",
+      "source_code_platform": "GitHub",
+      "archive_url": null,
+      "pretrained_model_url": null,
+      "web_server_url": null,
+      "pypi_package": null
+    }
+  },
+  {
+    "model_id": "transbind",
+    "name": "TransBind",
+    "version": {
+      "value": "1.0",
+      "status": "Reported",
+      "source": "transBIND.pdf p.1,11"
+    },
+    "model_role": "task_specific_predictor",
+    "prediction_domain": "protein_dna_binding",
+    "architecture_family": "Hybrid",
+    "pretrained_backbone": "ProtT5-XL-UniRef50 (1024-dim per-residue embeddings)",
+    "learning_paradigm": "Alignment-free protein language model embeddings + stacked Inception V2 local extractor + dense classifier",
+    "problem_addressed": "Alignment-free prediction of DNA-binding proteins (DBPs) and DNA-binding amino acid residues (DBRs) from protein primary sequence without MSAs/PSSMs.",
+    "prediction_tasks": [
+      "Residue-level DNA-binding residue (DBR) prediction",
+      "Protein-level DNA-binding protein (DBP) classification via weighted aggregation"
+    ],
+    "input_modality": "Protein amino acid sequence (encoded via ProtT5-XL-UniRef50 into 1024-d per-residue vectors)",
+    "input_length": {
+      "value": "Variable protein sequence length",
+      "status": "Variable",
+      "source": "transBIND.pdf p.11"
+    },
+    "output_type": "Per-residue binding probability + aggregated protein-level DBP classification",
+    "organisms": {
+      "pretraining": {
+        "value": "Multi-species UniRef50 protein corpus (inherited from ProtT5-XL-UniRef50)",
+        "status": "Reported",
+        "source": "transBIND.pdf p.3"
+      },
+      "training": {
+        "value": "Multi-species protein benchmark sets (PDNA-224, PDNA-316, PDNA-543, DNA-573)",
+        "status": "Reported",
+        "source": "transBIND.pdf p.3-5"
+      },
+      "fine_tuning": {
+        "value": "Multi-species protein benchmark sets",
+        "status": "Reported",
+        "source": "transBIND.pdf p.3-5"
+      },
+      "evaluation": {
+        "value": "Multi-species protein benchmark sets (PDNA-224/316/543/41, DNA-129, RNA-117)",
+        "status": "Reported",
+        "source": "transBIND.pdf Table 1-6"
+      },
+      "biological_study": {
+        "value": "Multi-species (protein sequence benchmarks)",
+        "status": "Reported",
+        "source": "transBIND.pdf p.3-5"
+      },
+      "cross_species_applicability": {
+        "value": "Species-agnostic protein sequence predictor trained on multi-species PDB-derived DNA-binding proteins.",
+        "status": "Reported",
+        "source": "transBIND.pdf p.3"
+      }
+    },
+    "paper": {
+      "title": "TransBind allows precise detection of DNA-binding proteins and residues using language models and deep learning",
+      "authors": "Tahmid MT, Hasan AKMM, Bayzid MS",
+      "year": 2025,
+      "journal": "Communications Biology",
+      "publication_status": "Published",
+      "doi": "10.1038/s42003-025-07534-w",
+      "pmid": null,
+      "arxiv_id": null,
+      "url": "https://doi.org/10.1038/s42003-025-07534-w"
+    },
+    "links": {
+      "source_code_url": "https://doi.org/10.5281/zenodo.14272818",
+      "source_code_platform": "Zenodo",
+      "archive_url": "https://zenodo.org/records/14272818",
+      "pretrained_model_url": null,
+      "web_server_url": "https://trans-bind-web-server-frontend.vercel.app/",
+      "pypi_package": null
+    }
+  },
+  {
+    "model_id": "nyxbind",
+    "name": "NyxBind",
+    "version": {
+      "value": "1.0",
+      "status": "Reported",
+      "source": "NyxBind.pdf p.1"
+    },
+    "model_role": "task_specific_predictor",
+    "prediction_domain": "dna_tfbs_bin",
+    "architecture_family": "Transformer",
+    "pretrained_backbone": "DNABERT-2 (zhihan1996/DNABERT-2-117M)",
+    "learning_paradigm": "Two-stage: MLM pretraining (DNABERT-2) + Symmetric Multiple Negatives Ranking Loss (SMNRL) contrastive learning + FT/LoRA fine-tuning",
+    "problem_addressed": "Enhancing DNA sequence representations for TFBS prediction and motif recognition via TF-aware contrastive learning.",
+    "prediction_tasks": [
+      "Binary TFBS classification (159 ENCODE ChIP-seq datasets)",
+      "Cosine embedding similarity / retrieval",
+      "Motif discovery & TOMTOM evaluation (33 JASPAR TFs)"
+    ],
+    "input_modality": "DNA sequence (BPE tokens via DNABERT-2)",
+    "input_length": {
+      "value": "Variable via ALiBi / 101-bp ChIP-seq windows",
+      "status": "Variable",
+      "source": "NyxBind.pdf p.4-5"
+    },
+    "output_type": "Contrastive sequence embeddings + binary TFBS classification logits",
+    "organisms": {
+      "pretraining": {
+        "value": "Multi-species (DNABERT-2 MLM) + Homo sapiens (690 ENCODE ChIP-seq SMNRL contrastive stage)",
+        "status": "Reported",
+        "source": "NyxBind.pdf p.1,4"
+      },
+      "training": {
+        "value": "Homo sapiens (690 ENCODE ChIP-seq across 160 TFs, 91 cell types)",
+        "status": "Reported",
+        "source": "NyxBind.pdf p.1,4"
+      },
+      "fine_tuning": {
+        "value": "Homo sapiens (159 ENCODE ChIP-seq across 33 cell types)",
+        "status": "Reported",
+        "source": "NyxBind.pdf p.4,7"
+      },
+      "evaluation": {
+        "value": "Homo sapiens (159 ENCODE ChIP-seq + 33 JASPAR motifs)",
+        "status": "Reported",
+        "source": "NyxBind.pdf p.6-7"
+      },
+      "biological_study": {
+        "value": "Homo sapiens",
+        "status": "Reported",
+        "source": "NyxBind.pdf p.4"
+      },
+      "cross_species_applicability": {
+        "value": "Inherits multi-species DNABERT-2 MLM backbone; contrastive stage and evaluation performed on Homo sapiens.",
+        "status": "Reported",
+        "source": "NyxBind.pdf p.4-5"
+      }
+    },
+    "paper": {
+      "title": "NyxBind: enhancing deep neural representations for transcription factor binding site prediction via contrastive learning",
+      "authors": "Yang X, Xiao Q, Xu Y, Yang J, Hou Y, Long W, Huang M, Zhang Y",
+      "year": 2026,
+      "journal": "Briefings in Bioinformatics",
+      "publication_status": "Published",
+      "doi": "10.1093/bib/bbag182",
+      "pmid": null,
+      "arxiv_id": null,
+      "url": "https://doi.org/10.1093/bib/bbag182"
+    },
+    "links": {
+      "source_code_url": "https://github.com/ai4nucleome/NyxBind",
+      "source_code_platform": "GitHub",
+      "archive_url": null,
+      "pretrained_model_url": null,
+      "web_server_url": null,
+      "pypi_package": null
+    }
+  }
+]

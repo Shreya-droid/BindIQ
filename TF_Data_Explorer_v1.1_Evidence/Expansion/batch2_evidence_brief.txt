@@ -1,0 +1,214 @@
+
+=== BioSeq2Seq ===
+[computational_models.name] (TF RD) | BioSeq2Seq || SRC: https://doi.org/10.1038/s41467-026-70070-6 | https://pmc.ncbi.nlm.nih.gov/articles/PMC13212934/
+[computational_models.model_type] (TF RD) | Fusion || SRC: https://doi.org/10.1038/s41467-026-70070-6 | https://pmc.ncbi.nlm.nih.gov/articles/PMC13212934/ | https://github.com/zhi
+[computational_models.architecture] (TF RD) | Parallel convolutional embeddings, feature fusion, attention and output heads. The TF configuration groups 73 and 8 targets into two shared branches and assigns 9 separate branches. Staged freezing and unfreezing. Separa || SRC: https://doi.org/10.1038/s41467-026-70070-6 | https://pmc.ncbi.nlm.nih.gov/articles/PMC13212934/ | https://github.com/zhi
+[computational_models.input_type] (TF RD) | One-hot DNA and RO-seq signals || SRC: https://doi.org/10.1038/s41467-026-70070-6 | https://pmc.ncbi.nlm.nih.gov/articles/PMC13212934/ | https://github.com/zhi
+[computational_models.input_length] (TF RD) | 196608 bp || SRC: https://doi.org/10.1038/s41467-026-70070-6 | https://pmc.ncbi.nlm.nih.gov/articles/PMC13212934/ | https://github.com/zhi
+[computational_models.output_type] (TF RD) | multiple TF binding tracks for a cell line || SRC: https://doi.org/10.1038/s41467-026-70070-6 | https://pmc.ncbi.nlm.nih.gov/articles/PMC13212934/ | https://github.com/zhi
+[computational_models.training_data] (TF RD) | ENCODE / TF ChIP-seq + RO-seq / 90 targets / TF RD || SRC: https://doi.org/10.1038/s41467-026-70070-6 | https://pmc.ncbi.nlm.nih.gov/articles/PMC13212934/
+[computational_models.training_organism] (TF RD) | Human || SRC: https://doi.org/10.1038/s41467-026-70070-6 | https://pmc.ncbi.nlm.nih.gov/articles/PMC13212934/
+[computational_models.training_cell_line] (TF RD) | K562 || SRC: https://doi.org/10.1038/s41467-026-70070-6 | https://pmc.ncbi.nlm.nih.gov/articles/PMC13212934/ | https://pmc-oa-opendat
+[computational_models.interpretability] (TF RD) | TF prediction difficulty groups and ablated modalities || SRC: https://doi.org/10.1038/s41467-026-70070-6
+[computational_models.github_url] (TF RD) | https://github.com/zhichunlizzx/BioSeq2Seq || SRC: https://github.com/zhichunlizzx/BioSeq2Seq | https://raw.githubusercontent.com/zhichunlizzx/BioSeq2Seq/HEAD/src/train.ip
+[computational_models.description] (TF RD) | One-hot DNA and RO-seq signals → multiple TF binding tracks for a cell line. || SRC: https://doi.org/10.1038/s41467-026-70070-6 | https://pmc.ncbi.nlm.nih.gov/articles/PMC13212934/ | https://github.com/zhi
+[computational_models.data_source] (TF RD) | https://doi.org/10.1038/s41467-026-70070-6 || SRC: https://doi.org/10.1038/s41467-026-70070-6 | https://pmc.ncbi.nlm.nih.gov/articles/PMC13212934/
+[computational_models.curation_notes] (TF RD) | K562 chr22, 1 kb evaluation bins. Median Pearson 0.6197 and precision 0.9442 at 5% recall. GSE30567 concerns expression. The repository FE example is not the TF label set. Resolve downstream checkpoint archive. || SRC: https://doi.org/10.1038/s41467-026-70070-6 | https://pmc.ncbi.nlm.nih.gov/articles/PMC13212934/ | https://github.com/zhi
+[computational_models.model_key] (TF RD) | bioseq2seq_dna_tfbs_profile || SRC: 
+[computational_models.model_role] (TF RD) | task_specific_predictor || SRC: https://doi.org/10.1038/s41467-026-70070-6 | https://pmc.ncbi.nlm.nih.gov/articles/PMC13212934/
+[computational_models.prediction_domain] (TF RD) | dna_tfbs_profile || SRC: https://doi.org/10.1038/s41467-026-70070-6 | https://pmc.ncbi.nlm.nih.gov/articles/PMC13212934/
+[computational_models.prediction_tasks] (TF RD) | Tracks || SRC: https://doi.org/10.1038/s41467-026-70070-6 | https://pmc.ncbi.nlm.nih.gov/articles/PMC13212934/
+[computational_models.learning_paradigm] (TF RD) | supervised || SRC: https://doi.org/10.1038/s41467-026-70070-6 | https://pmc.ncbi.nlm.nih.gov/articles/PMC13212934/ | https://github.com/zhi
+[computational_models.evaluation_organism] (TF RD) | Human || SRC: https://doi.org/10.1038/s41467-026-70070-6 | https://pmc.ncbi.nlm.nih.gov/articles/PMC13212934/
+[computational_models.study_organism] (TF RD) | Human || SRC: https://doi.org/10.1038/s41467-026-70070-6 | https://pmc.ncbi.nlm.nih.gov/articles/PMC13212934/
+[computational_models.inference_requirements] (TF RD) | One-hot DNA and RO-seq signals || SRC: https://doi.org/10.1038/s41467-026-70070-6 | https://pmc.ncbi.nlm.nih.gov/articles/PMC13212934/ | https://github.com/zhi
+[computational_models.source_code_url] (TF RD) | https://github.com/zhichunlizzx/BioSeq2Seq || SRC: https://github.com/zhichunlizzx/BioSeq2Seq | https://raw.githubusercontent.com/zhichunlizzx/BioSeq2Seq/HEAD/src/train.ip
+[computational_models.source_code_platform] (TF RD) | GitHub || SRC: https://github.com/zhichunlizzx/BioSeq2Seq | https://raw.githubusercontent.com/zhichunlizzx/BioSeq2Seq/HEAD/src/train.ip
+[computational_models.evidence_status] (TF RD) | F+C || SRC: https://doi.org/10.1038/s41467-026-70070-6 | https://pmc.ncbi.nlm.nih.gov/articles/PMC13212934/ | https://github.com/zhi
+[datasets.name] (TF RD) | ENCODE / TF ChIP-seq + RO-seq / 90 targets / TF RD || SRC: https://doi.org/10.1038/s41467-026-70070-6 | https://pmc.ncbi.nlm.nih.gov/articles/PMC13212934/
+[datasets.description] (TF RD) | ENCODE / TF ChIP-seq + RO-seq / 90 targets / TF RD / DNA + RO-seq || SRC: https://doi.org/10.1038/s41467-026-70070-6 | https://pmc.ncbi.nlm.nih.gov/articles/PMC13212934/
+[datasets.source] (TF RD) | ENCODE || SRC: https://doi.org/10.1038/s41467-026-70070-6 | https://pmc.ncbi.nlm.nih.gov/articles/PMC13212934/
+[datasets.data_type] (TF RD) | TF ChIP-seq + RO-seq || SRC: https://doi.org/10.1038/s41467-026-70070-6 | https://pmc.ncbi.nlm.nih.gov/articles/PMC13212934/
+[datasets.organism] (TF RD) | Human || SRC: https://doi.org/10.1038/s41467-026-70070-6 | https://pmc.ncbi.nlm.nih.gov/articles/PMC13212934/
+[datasets.cell_line] (TF RD) | K562 || SRC: https://doi.org/10.1038/s41467-026-70070-6 | https://pmc.ncbi.nlm.nih.gov/articles/PMC13212934/ | https://pmc-oa-opendat
+[datasets.genome_assembly] (TF RD) | hg19 K562 (HCT116 raw example GRCh38) || SRC: https://www.encodeproject.org/files/ENCFF496SZR/?format=json
+[datasets.accession] (TF RD) | ENCFF496SZR || SRC: https://pmc-oa-opendata.s3.amazonaws.com/PMC13212934.1/41467_2026_70070_MOESM1_ESM.pdf
+[datasets.encode_accession] (TF RD) | ENCFF496SZR K562 CTCF || SRC: https://pmc-oa-opendata.s3.amazonaws.com/PMC13212934.1/41467_2026_70070_MOESM1_ESM.pdf
+[datasets.file_format] (TF RD) | BAM alignments || SRC: https://www.encodeproject.org/files/ENCFF496SZR/?format=json
+[datasets.usage_role] (TF RD) | training and evaluation || SRC: https://doi.org/10.1038/s41467-026-70070-6 | https://pmc.ncbi.nlm.nih.gov/articles/PMC13212934/
+[datasets.data_source] (TF RD) | ENCODE K562 TF labels || SRC: https://www.encodeproject.org/files/ENCFF496SZR/?format=json
+[datasets.purpose] (TF RD) | Tracks || SRC: https://doi.org/10.1038/s41467-026-70070-6 | https://pmc.ncbi.nlm.nih.gov/articles/PMC13212934/
+[datasets.secondary_url] (TF RD) | https://www.encodeproject.org/files/ENCFF496SZR/ || SRC: https://www.encodeproject.org/files/ENCFF496SZR/?format=json
+[datasets.dataset_size] (TF RD) | 90 targets || SRC: https://doi.org/10.1038/s41467-026-70070-6 | https://pmc.ncbi.nlm.nih.gov/articles/PMC13212934/ | https://github.com/zhi
+[model_architecture_specs.variant_name] (TF RD) | TF RD || SRC: https://doi.org/10.1038/s41467-026-70070-6 | https://pmc.ncbi.nlm.nih.gov/articles/PMC13212934/ | https://github.com/zhi
+[model_architecture_specs.component_name] (TF RD) | Parallel convolutional embeddings, feature fusion, attention and output heads || SRC: https://doi.org/10.1038/s41467-026-70070-6 | https://pmc.ncbi.nlm.nih.gov/articles/PMC13212934/ | https://github.com/zhi
+[model_architecture_specs.component_type] (TF RD) | Fusion || SRC: https://doi.org/10.1038/s41467-026-70070-6 | https://pmc.ncbi.nlm.nih.gov/articles/PMC13212934/ | https://github.com/zhi
+[model_architecture_specs.is_selected_config] (TF RD) | Yes for this scoped audit variant only || SRC: https://doi.org/10.1038/s41467-026-70070-6 | https://pmc.ncbi.nlm.nih.gov/articles/PMC13212934/
+[model_architecture_specs.transformer_blocks] (TF RD) | 9 per configured Transformer stack || SRC: https://raw.githubusercontent.com/zhichunlizzx/BioSeq2Seq/HEAD/src/TFBS/model_TFBS.py
+[model_architecture_specs.attention_heads] (TF RD) | 8 || SRC: https://raw.githubusercontent.com/zhichunlizzx/BioSeq2Seq/HEAD/src/TFBS/model_TFBS.py
+[model_architecture_specs.hidden_dim] (TF RD) | 1536 || SRC: https://raw.githubusercontent.com/zhichunlizzx/BioSeq2Seq/HEAD/src/TFBS/model_TFBS.py
+[model_architecture_specs.ffn_dim] (TF RD) | 3072 at 2C || SRC: https://raw.githubusercontent.com/zhichunlizzx/BioSeq2Seq/HEAD/src/TFBS/model_TFBS.py
+[model_architecture_specs.filters_per_layer] (TF RD) | 768 per input stem at C=1536 || SRC: https://raw.githubusercontent.com/zhichunlizzx/BioSeq2Seq/HEAD/src/TFBS/model_TFBS.py
+[model_architecture_specs.kernel_sizes] (TF RD) | 15 inputs, pointwise 1 || SRC: https://raw.githubusercontent.com/zhichunlizzx/BioSeq2Seq/HEAD/src/TFBS/model_TFBS.py
+[model_architecture_specs.pooling_layers] (TF RD) | max width 2 default || SRC: https://raw.githubusercontent.com/zhichunlizzx/BioSeq2Seq/HEAD/src/TFBS/model_TFBS.py
+[model_architecture_specs.residual_connections] (TF RD) | stem and transformer subblocks || SRC: https://raw.githubusercontent.com/zhichunlizzx/BioSeq2Seq/HEAD/src/TFBS/model_TFBS.py
+[model_architecture_specs.activation_functions] (TF RD) | GELU || SRC: https://raw.githubusercontent.com/zhichunlizzx/BioSeq2Seq/HEAD/src/TFBS/model_TFBS.py
+[model_architecture_specs.attention_mechanism] (TF RD) | Parallel convolutional embeddings, feature fusion, attention and output heads. The TF configuration groups 73 and 8 targets into two shared branches and assigns 9 separate branches. Staged freezing and unfreezing. Separa || SRC: https://doi.org/10.1038/s41467-026-70070-6 | https://pmc.ncbi.nlm.nih.gov/articles/PMC13212934/ | https://github.com/zhi
+[model_architecture_specs.positional_encoding] (TF RD) | relative exponential central mask gamma || SRC: https://raw.githubusercontent.com/zhichunlizzx/BioSeq2Seq/HEAD/src/TFBS/model_TFBS.py
+[model_architecture_specs.tokenization] (TF RD) | aligned basewise channels || SRC: https://raw.githubusercontent.com/zhichunlizzx/BioSeq2Seq/HEAD/src/TFBS/model_TFBS.py
+[model_architecture_specs.input_feature_dim] (TF RD) | 3 RO-seq and 4 DNA channels || SRC: https://doi.org/10.1038/s41467-026-70070-6 | https://pmc.ncbi.nlm.nih.gov/articles/PMC13212934/
+[model_architecture_specs.output_heads] (TF RD) | multiple TF binding tracks for a cell line || SRC: https://doi.org/10.1038/s41467-026-70070-6 | https://pmc.ncbi.nlm.nih.gov/articles/PMC13212934/ | https://github.com/zhi
+[model_architecture_specs.loss_function] (TF RD) | MSE || SRC: https://doi.org/10.1038/s41467-026-70070-6 | https://pmc.ncbi.nlm.nih.gov/articles/PMC13212934/
+[model_architecture_specs.optimizer] (TF RD) | Adam || SRC: https://doi.org/10.1038/s41467-026-70070-6 | https://pmc.ncbi.nlm.nih.gov/articles/PMC13212934/
+[model_architecture_specs.training_hyperparameters] (TF RD) | branch-specific staged freezing and decay || SRC: https://doi.org/10.1038/s41467-026-70070-6 | https://pmc.ncbi.nlm.nih.gov/articles/PMC13212934/
+[model_architecture_specs.extra_specs_json] (TF RD) | {"review_note": "K562 chr22, 1 kb evaluation bins. Median Pearson 0.6197 and precision 0.9442 at 5% recall. GSE30567 concerns expression. The repository FE example is not the TF label set. Resolve downstream checkpoint a || SRC: https://doi.org/10.1038/s41467-026-70070-6 | https://pmc.ncbi.nlm.nih.gov/articles/PMC13212934/ | https://github.com/zhi
+[model_architecture_specs.evidence_status] (TF RD) | F+C || SRC: https://doi.org/10.1038/s41467-026-70070-6 | https://pmc.ncbi.nlm.nih.gov/articles/PMC13212934/ | https://github.com/zhi
+[model_architecture_specs.source_reference] (TF RD) | https://pmc.ncbi.nlm.nih.gov/articles/PMC13212934/ || SRC: https://doi.org/10.1038/s41467-026-70070-6 | https://pmc.ncbi.nlm.nih.gov/articles/PMC13212934/ | https://github.com/zhi
+[model_dataset_association.role] (TF RD) | training and evaluation || SRC: https://doi.org/10.1038/s41467-026-70070-6 | https://pmc.ncbi.nlm.nih.gov/articles/PMC13212934/
+[model_evaluations.model_variant] (TF RD) | TF RD || SRC: https://doi.org/10.1038/s41467-026-70070-6 | https://pmc.ncbi.nlm.nih.gov/articles/PMC13212934/ | https://github.com/zhi
+[model_evaluations.comparison_group] (TF RD) | review_bioseq2seq_dna_tfbs_profile || SRC: https://doi.org/10.1038/s41467-026-70070-6 | https://pmc.ncbi.nlm.nih.gov/articles/PMC13212934/
+[model_evaluations.result_type] (TF RD) | reported result || SRC: https://doi.org/10.1038/s41467-026-70070-6 | https://pmc.ncbi.nlm.nih.gov/articles/PMC13212934/ | https://github.com/zhi
+[model_evaluations.metric_name] (TF RD) | AUPR || SRC: https://doi.org/10.1038/s41467-026-70070-6 | https://pmc.ncbi.nlm.nih.gov/articles/PMC13212934/
+[model_evaluations.metric_value] (TF RD) | .4854 || SRC: https://doi.org/10.1038/s41467-026-70070-6 | https://pmc.ncbi.nlm.nih.gov/articles/PMC13212934/
+[model_evaluations.metric_unit] (TF RD) | 0–1 || SRC: https://doi.org/10.1038/s41467-026-70070-6 | https://pmc.ncbi.nlm.nih.gov/articles/PMC13212934/
+[model_evaluations.prediction_task] (TF RD) | Tracks || SRC: https://doi.org/10.1038/s41467-026-70070-6 | https://pmc.ncbi.nlm.nih.gov/articles/PMC13212934/
+[model_evaluations.evaluation_dataset] (TF RD) | ENCODE / TF ChIP-seq + RO-seq / 90 targets / TF RD || SRC: https://doi.org/10.1038/s41467-026-70070-6 | https://pmc.ncbi.nlm.nih.gov/articles/PMC13212934/
+[model_evaluations.organism] (TF RD) | Human || SRC: https://doi.org/10.1038/s41467-026-70070-6 | https://pmc.ncbi.nlm.nih.gov/articles/PMC13212934/
+[model_evaluations.cell_type] (TF RD) | K562 || SRC: https://doi.org/10.1038/s41467-026-70070-6 | https://pmc.ncbi.nlm.nih.gov/articles/PMC13212934/
+[model_evaluations.evaluation_split] (TF RD) | K562 chr21 validation chr22 test others train. Other cell lines held out || SRC: https://pmc-oa-opendata.s3.amazonaws.com/PMC13212934.1/41467_2026_70070_MOESM1_ESM.pdf
+[model_evaluations.experimental_conditions] (TF RD) | DNA + RO-seq || SRC: https://doi.org/10.1038/s41467-026-70070-6 | https://pmc.ncbi.nlm.nih.gov/articles/PMC13212934/ | https://github.com/zhi
+[model_evaluations.baseline_comparator] (TF RD) | maxATAC || SRC: https://doi.org/10.1038/s41467-026-70070-6
+[model_evaluations.evidence_status] (TF RD) | reported || SRC: https://doi.org/10.1038/s41467-026-70070-6 | https://pmc.ncbi.nlm.nih.gov/articles/PMC13212934/ | https://github.com/zhi
+[model_evaluations.source_reference] (TF RD) | https://pmc.ncbi.nlm.nih.gov/articles/PMC13212934/ · Fig 7 median || SRC: https://doi.org/10.1038/s41467-026-70070-6 | https://pmc.ncbi.nlm.nih.gov/articles/PMC13212934/ | https://github.com/zhi
+[model_paper_association.relationship_type] (TF RD) | originating || SRC: https://doi.org/10.1038/s41467-026-70070-6 | https://pmc.ncbi.nlm.nih.gov/articles/PMC13212934/
+[model_tf_association.tf_id] (TF RD) | CTCF · Homo sapiens · P49711 || SRC: https://www.uniprot.org/uniprotkb/P49711/entry | https://doi.org/10.1038/s41467-026-70070-6 | https://pmc.ncbi.nlm.nih.g
+[papers.title] (TF RD) | An end-to-end generalizable deep learning framework to comprehensively analyze transcriptional regulation || SRC: https://api.crossref.org/works/10.1038/s41467-026-70070-6 | https://doi.org/10.1038/s41467-026-70070-6
+[papers.authors] (TF RD) | Zhaoxi Zhang, Xiaoya Fan, Jiaxin Zhong, Lijuan Jia, Yuanyuan Han, Chenyi Yang, Zengyou He, Xiaoyan Li, Shing-Tung Yau, Rongling Wu, Charles G. Danko, Zhong Wang || SRC: https://api.crossref.org/works/10.1038/s41467-026-70070-6 | https://doi.org/10.1038/s41467-026-70070-6
+[papers.year] (TF RD) | 2026 || SRC: https://api.crossref.org/works/10.1038/s41467-026-70070-6 | https://doi.org/10.1038/s41467-026-70070-6
+[papers.journal] (TF RD) | Nature Communications || SRC: https://api.crossref.org/works/10.1038/s41467-026-70070-6 | https://doi.org/10.1038/s41467-026-70070-6
+[papers.doi] (TF RD) | 10.1038/s41467-026-70070-6 || SRC: https://api.crossref.org/works/10.1038/s41467-026-70070-6 | https://doi.org/10.1038/s41467-026-70070-6
+[papers.pubmed_id] (TF RD) | 41922356 || SRC: https://pubmed.ncbi.nlm.nih.gov/41922356/
+[papers.abstract] (TF RD) | Indexed abstract available, pointer only || SRC: https://pmc.ncbi.nlm.nih.gov/articles/PMC13212934/ | https://api.crossref.org/works/10.1038/s41467-026-70070-6 | https:/
+[papers.url] (TF RD) | https://doi.org/10.1038/s41467-026-70070-6 || SRC: https://api.crossref.org/works/10.1038/s41467-026-70070-6 | https://doi.org/10.1038/s41467-026-70070-6
+[papers.citation_count] (TF RD) | 2 || SRC: https://openalex.org/W7147615056
+[papers.data_source] (TF RD) | https://api.crossref.org/works/10.1038/s41467-026-70070-6 || SRC: https://api.crossref.org/works/10.1038/s41467-026-70070-6 | https://doi.org/10.1038/s41467-026-70070-6
+[papers.publication_status] (TF RD) | Published journal article || SRC: https://api.crossref.org/works/10.1038/s41467-026-70070-6 | https://doi.org/10.1038/s41467-026-70070-6
+[transcription_factors.name] (TF RD) | Transcriptional repressor CTCF || SRC: https://www.uniprot.org/uniprotkb/P49711/entry | https://doi.org/10.1038/s41467-026-70070-6 | https://pmc.ncbi.nlm.nih.g
+[transcription_factors.gene_symbol] (TF RD) | CTCF || SRC: https://www.uniprot.org/uniprotkb/P49711/entry | https://doi.org/10.1038/s41467-026-70070-6 | https://pmc.ncbi.nlm.nih.g
+[transcription_factors.organism] (TF RD) | Homo sapiens || SRC: https://www.uniprot.org/uniprotkb/P49711/entry | https://doi.org/10.1038/s41467-026-70070-6 | https://pmc.ncbi.nlm.nih.g
+[transcription_factors.organism_taxon_id] (TF RD) | 9606 || SRC: https://www.uniprot.org/uniprotkb/P49711/entry | https://doi.org/10.1038/s41467-026-70070-6 | https://pmc.ncbi.nlm.nih.g
+[transcription_factors.family] (TF RD) | CTCF zinc-finger protein family || SRC: https://www.uniprot.org/uniprotkb/P49711/entry | https://doi.org/10.1038/s41467-026-70070-6 | https://pmc.ncbi.nlm.nih.g
+[transcription_factors.dbd_class] (TF RD) | C2H2-type 1 || SRC: https://www.uniprot.org/uniprotkb/P49711/entry | https://doi.org/10.1038/s41467-026-70070-6 | https://pmc.ncbi.nlm.nih.g
+[transcription_factors.role] (TF RD) | Function annotation available at UniProt > Function || SRC: https://www.uniprot.org/uniprotkb/P49711/entry | https://doi.org/10.1038/s41467-026-70070-6 | https://pmc.ncbi.nlm.nih.g
+[transcription_factors.uniprot_id] (TF RD) | P49711 || SRC: https://www.uniprot.org/uniprotkb/P49711/entry | https://doi.org/10.1038/s41467-026-70070-6 | https://pmc.ncbi.nlm.nih.g
+[transcription_factors.description] (TF RD) | Transcriptional repressor CTCF · Homo sapiens || SRC: https://www.uniprot.org/uniprotkb/P49711/entry | https://doi.org/10.1038/s41467-026-70070-6 | https://pmc.ncbi.nlm.nih.g
+[transcription_factors.data_source] (TF RD) | https://www.uniprot.org/uniprotkb/P49711/entry || SRC: https://www.uniprot.org/uniprotkb/P49711/entry | https://doi.org/10.1038/s41467-026-70070-6 | https://pmc.ncbi.nlm.nih.g
+
+=== AlphaGenome ===
+[computational_models.name] (AlphaGenome 128 bp benchmark) | AlphaGenome || SRC: https://doi.org/10.1038/s41586-025-10014-0 | https://pmc.ncbi.nlm.nih.gov/articles/PMC12851941/
+[computational_models.version] (AlphaGenome 128 bp benchmark) | v1 research implementation || SRC: https://github.com/google-deepmind/alphagenome_research | https://raw.githubusercontent.com/google-deepmind/alphagenome_
+[computational_models.model_type] (AlphaGenome 128 bp benchmark) | Multiscale || SRC: https://doi.org/10.1038/s41586-025-10014-0 | https://pmc.ncbi.nlm.nih.gov/articles/PMC12851941/ | https://github.com/goo
+[computational_models.architecture] (AlphaGenome 128 bp benchmark) | Convolutional U-Net encoder and decoder with skips, nine Transformer iterations in the released v1 trunk, pairwise updates, track heads. Supervised teacher training and student distillation. Teacher supervision is distin || SRC: https://doi.org/10.1038/s41586-025-10014-0 | https://pmc.ncbi.nlm.nih.gov/articles/PMC12851941/ | https://github.com/goo
+[computational_models.input_type] (AlphaGenome 128 bp benchmark) | Long DNA sequence with species context || SRC: https://doi.org/10.1038/s41586-025-10014-0 | https://pmc.ncbi.nlm.nih.gov/articles/PMC12851941/ | https://github.com/goo
+[computational_models.input_length] (AlphaGenome 128 bp benchmark) | 1048576 bp full context || SRC: https://pmc-oa-opendata.s3.amazonaws.com/PMC12851941.1/41586_2025_10014_MOESM1_ESM.pdf
+[computational_models.output_type] (AlphaGenome 128 bp benchmark) | multiple functional tracks. Use only TF ChIP-seq outputs, for example CTCF at 128-bp resolution || SRC: https://doi.org/10.1038/s41586-025-10014-0 | https://pmc.ncbi.nlm.nih.gov/articles/PMC12851941/ | https://github.com/goo
+[computational_models.training_data] (AlphaGenome 128 bp benchmark) | ENCODE / TF ChIP-seq / 128 bp evaluation bins / AlphaGenome 128 bp benchmark || SRC: https://doi.org/10.1038/s41586-025-10014-0 | https://pmc.ncbi.nlm.nih.gov/articles/PMC12851941/
+[computational_models.training_organism] (AlphaGenome 128 bp benchmark) | Human and mouse || SRC: https://doi.org/10.1038/s41586-025-10014-0 | https://pmc.ncbi.nlm.nih.gov/articles/PMC12851941/
+[computational_models.github_url] (AlphaGenome 128 bp benchmark) | https://github.com/google-deepmind/alphagenome_research || SRC: https://github.com/google-deepmind/alphagenome_research | https://raw.githubusercontent.com/google-deepmind/alphagenome_
+[computational_models.huggingface_url] (AlphaGenome 128 bp benchmark) | https://huggingface.co/models/google/alphagenome-all-folds || SRC: https://huggingface.co/api/models/google/alphagenome-all-folds
+[computational_models.description] (AlphaGenome 128 bp benchmark) | Long DNA sequence with species context → multiple functional tracks. Use only TF ChIP-seq outputs, for example CTCF at 128-bp resolution. || SRC: https://doi.org/10.1038/s41586-025-10014-0 | https://pmc.ncbi.nlm.nih.gov/articles/PMC12851941/ | https://github.com/goo
+[computational_models.data_source] (AlphaGenome 128 bp benchmark) | https://doi.org/10.1038/s41586-025-10014-0 || SRC: https://doi.org/10.1038/s41586-025-10014-0 | https://pmc.ncbi.nlm.nih.gov/articles/PMC12851941/
+[computational_models.curation_notes] (AlphaGenome 128 bp benchmark) | Supplementary Table 3 rows 37–39 distinguish Pearson 0.547519 at 32 bp versus Borzoi and 0.579728 at 128 bp versus Enformer. Duplicate result at 128 bp has two comparators. Gated all-fold weights cannot establish held-ou || SRC: https://doi.org/10.1038/s41586-025-10014-0 | https://pmc.ncbi.nlm.nih.gov/articles/PMC12851941/ | https://github.com/goo
+[computational_models.model_key] (AlphaGenome 128 bp benchmark) | alphagenome_dna_tfbs_profile || SRC: 
+[computational_models.model_role] (AlphaGenome 128 bp benchmark) | foundation_model || SRC: https://doi.org/10.1038/s41586-025-10014-0 | https://pmc.ncbi.nlm.nih.gov/articles/PMC12851941/
+[computational_models.prediction_domain] (AlphaGenome 128 bp benchmark) | dna_tfbs_profile || SRC: https://doi.org/10.1038/s41586-025-10014-0 | https://pmc.ncbi.nlm.nih.gov/articles/PMC12851941/
+[computational_models.prediction_tasks] (AlphaGenome 128 bp benchmark) | Tracks || SRC: https://doi.org/10.1038/s41586-025-10014-0 | https://pmc.ncbi.nlm.nih.gov/articles/PMC12851941/
+[computational_models.learning_paradigm] (AlphaGenome 128 bp benchmark) | supervised and distilled || SRC: https://doi.org/10.1038/s41586-025-10014-0 | https://pmc.ncbi.nlm.nih.gov/articles/PMC12851941/ | https://github.com/goo
+[computational_models.pretraining_organism] (AlphaGenome 128 bp benchmark) | human and mouse || SRC: https://pmc-oa-opendata.s3.amazonaws.com/PMC12851941.1/41586_2025_10014_MOESM1_ESM.pdf
+[computational_models.evaluation_organism] (AlphaGenome 128 bp benchmark) | Human || SRC: https://doi.org/10.1038/s41586-025-10014-0 | https://pmc.ncbi.nlm.nih.gov/articles/PMC12851941/
+[computational_models.study_organism] (AlphaGenome 128 bp benchmark) | Human and mouse || SRC: https://doi.org/10.1038/s41586-025-10014-0 | https://pmc.ncbi.nlm.nih.gov/articles/PMC12851941/
+[computational_models.cross_species_applicability] (AlphaGenome 128 bp benchmark) | human and mouse tasks, not universal transfer || SRC: https://doi.org/10.1038/s41586-025-10014-0 | https://pmc.ncbi.nlm.nih.gov/articles/PMC12851941/
+[computational_models.inference_requirements] (AlphaGenome 128 bp benchmark) | Long DNA sequence with species context || SRC: https://doi.org/10.1038/s41586-025-10014-0 | https://pmc.ncbi.nlm.nih.gov/articles/PMC12851941/ | https://github.com/goo
+[computational_models.source_code_url] (AlphaGenome 128 bp benchmark) | https://github.com/google-deepmind/alphagenome_research || SRC: https://github.com/google-deepmind/alphagenome_research | https://raw.githubusercontent.com/google-deepmind/alphagenome_
+[computational_models.source_code_platform] (AlphaGenome 128 bp benchmark) | GitHub || SRC: https://github.com/google-deepmind/alphagenome_research | https://raw.githubusercontent.com/google-deepmind/alphagenome_
+[computational_models.evidence_status] (AlphaGenome 128 bp benchmark) | F+C || SRC: https://doi.org/10.1038/s41586-025-10014-0 | https://pmc.ncbi.nlm.nih.gov/articles/PMC12851941/ | https://github.com/goo
+[datasets.name] (AlphaGenome 128 bp benchmark) | ENCODE / TF ChIP-seq / 128 bp evaluation bins / AlphaGenome 128 bp benchmark || SRC: https://doi.org/10.1038/s41586-025-10014-0 | https://pmc.ncbi.nlm.nih.gov/articles/PMC12851941/
+[datasets.description] (AlphaGenome 128 bp benchmark) | ENCODE / TF ChIP-seq / 128 bp evaluation bins / AlphaGenome 128 bp benchmark / Enformer/Basenji2 benchmark || SRC: https://doi.org/10.1038/s41586-025-10014-0 | https://pmc.ncbi.nlm.nih.gov/articles/PMC12851941/
+[datasets.source] (AlphaGenome 128 bp benchmark) | ENCODE || SRC: https://doi.org/10.1038/s41586-025-10014-0 | https://pmc.ncbi.nlm.nih.gov/articles/PMC12851941/
+[datasets.data_type] (AlphaGenome 128 bp benchmark) | TF ChIP-seq || SRC: https://doi.org/10.1038/s41586-025-10014-0 | https://pmc.ncbi.nlm.nih.gov/articles/PMC12851941/
+[datasets.organism] (AlphaGenome 128 bp benchmark) | Human || SRC: https://doi.org/10.1038/s41586-025-10014-0 | https://pmc.ncbi.nlm.nih.gov/articles/PMC12851941/
+[datasets.cell_line] (AlphaGenome 128 bp benchmark) | osteoblast || SRC: https://doi.org/10.1038/s41586-025-10014-0 | https://pmc.ncbi.nlm.nih.gov/articles/PMC12851941/ | https://pmc-oa-opendat
+[datasets.genome_assembly] (AlphaGenome 128 bp benchmark) | hg38 || SRC: https://doi.org/10.1038/s41586-025-10014-0 | https://pmc.ncbi.nlm.nih.gov/articles/PMC12851941/ | https://github.com/goo
+[datasets.accession] (AlphaGenome 128 bp benchmark) | ENCSR000APF and ENCFF185GGC || SRC: https://www.encodeproject.org/files/ENCFF185GGC/?format=json
+[datasets.encode_accession] (AlphaGenome 128 bp benchmark) | ENCFF185GGC || SRC: https://www.encodeproject.org/files/ENCFF185GGC/?format=json
+[datasets.file_format] (AlphaGenome 128 bp benchmark) | bigWig fold change over control || SRC: https://www.encodeproject.org/files/ENCFF185GGC/?format=json
+[datasets.usage_role] (AlphaGenome 128 bp benchmark) | training and evaluation || SRC: https://doi.org/10.1038/s41586-025-10014-0 | https://pmc.ncbi.nlm.nih.gov/articles/PMC12851941/
+[datasets.data_source] (AlphaGenome 128 bp benchmark) | https://doi.org/10.1038/s41586-025-10014-0 || SRC: https://doi.org/10.1038/s41586-025-10014-0 | https://pmc.ncbi.nlm.nih.gov/articles/PMC12851941/
+[datasets.purpose] (AlphaGenome 128 bp benchmark) | Tracks || SRC: https://doi.org/10.1038/s41586-025-10014-0 | https://pmc.ncbi.nlm.nih.gov/articles/PMC12851941/
+[datasets.secondary_url] (AlphaGenome 128 bp benchmark) | https://www.encodeproject.org/files/ENCFF185GGC/ || SRC: https://www.encodeproject.org/files/ENCFF185GGC/?format=json
+[datasets.dataset_size] (AlphaGenome 128 bp benchmark) | 128 bp evaluation bins || SRC: https://doi.org/10.1038/s41586-025-10014-0 | https://pmc.ncbi.nlm.nih.gov/articles/PMC12851941/ | https://github.com/goo
+[model_architecture_specs.variant_name] (AlphaGenome 128 bp benchmark) | AlphaGenome 128 bp benchmark || SRC: https://doi.org/10.1038/s41586-025-10014-0 | https://pmc.ncbi.nlm.nih.gov/articles/PMC12851941/ | https://github.com/goo
+[model_architecture_specs.component_name] (AlphaGenome 128 bp benchmark) | Convolutional U-Net encoder and decoder with skips, nine Transformer iterations in the released v1 trunk, pairwise updates, track heads || SRC: https://doi.org/10.1038/s41586-025-10014-0 | https://pmc.ncbi.nlm.nih.gov/articles/PMC12851941/ | https://github.com/goo
+[model_architecture_specs.component_type] (AlphaGenome 128 bp benchmark) | Multiscale || SRC: https://doi.org/10.1038/s41586-025-10014-0 | https://pmc.ncbi.nlm.nih.gov/articles/PMC12851941/ | https://github.com/goo
+[model_architecture_specs.is_selected_config] (AlphaGenome 128 bp benchmark) | Yes for this scoped audit variant only || SRC: https://doi.org/10.1038/s41586-025-10014-0 | https://pmc.ncbi.nlm.nih.gov/articles/PMC12851941/
+[model_architecture_specs.transformer_blocks] (AlphaGenome 128 bp benchmark) | 9 iterations || SRC: https://github.com/google-deepmind/alphagenome_research | https://raw.githubusercontent.com/google-deepmind/alphagenome_
+[model_architecture_specs.attention_heads] (AlphaGenome 128 bp benchmark) | 8 sequence MHA || SRC: https://pmc-oa-opendata.s3.amazonaws.com/PMC12851941.1/41586_2025_10014_MOESM1_ESM.pdf
+[model_architecture_specs.hidden_dim] (AlphaGenome 128 bp benchmark) | 1536 tower || SRC: https://pmc-oa-opendata.s3.amazonaws.com/PMC12851941.1/41586_2025_10014_MOESM1_ESM.pdf
+[model_architecture_specs.ffn_dim] (AlphaGenome 128 bp benchmark) | 3072 at 2 × 1536 || SRC: https://pmc-oa-opendata.s3.amazonaws.com/PMC12851941.1/41586_2025_10014_MOESM1_ESM.pdf
+[model_architecture_specs.filters_per_layer] (AlphaGenome 128 bp benchmark) | 768 to 1536 over seven stages || SRC: https://pmc-oa-opendata.s3.amazonaws.com/PMC12851941.1/41586_2025_10014_MOESM1_ESM.pdf
+[model_architecture_specs.pooling_layers] (AlphaGenome 128 bp benchmark) | seven downsampling stages || SRC: https://pmc-oa-opendata.s3.amazonaws.com/PMC12851941.1/41586_2025_10014_MOESM1_ESM.pdf
+[model_architecture_specs.residual_connections] (AlphaGenome 128 bp benchmark) | U-Net skips || SRC: https://github.com/google-deepmind/alphagenome_research | https://raw.githubusercontent.com/google-deepmind/alphagenome_
+[model_architecture_specs.activation_functions] (AlphaGenome 128 bp benchmark) | ReLU in MLP || SRC: https://pmc-oa-opendata.s3.amazonaws.com/PMC12851941.1/41586_2025_10014_MOESM1_ESM.pdf
+[model_architecture_specs.attention_mechanism] (AlphaGenome 128 bp benchmark) | pair-informed attention || SRC: https://github.com/google-deepmind/alphagenome_research | https://raw.githubusercontent.com/google-deepmind/alphagenome_
+[model_architecture_specs.positional_encoding] (AlphaGenome 128 bp benchmark) | RoPE || SRC: https://raw.githubusercontent.com/google-deepmind/alphagenome_research/9c85e520a8482fcf66a43170c72cd40b8de00c68/src/alph
+[model_architecture_specs.tokenization] (AlphaGenome 128 bp benchmark) | one-hot bases || SRC: https://pmc-oa-opendata.s3.amazonaws.com/PMC12851941.1/41586_2025_10014_MOESM1_ESM.pdf
+[model_architecture_specs.max_context_length] (AlphaGenome 128 bp benchmark) | 1048576 bp || SRC: https://pmc-oa-opendata.s3.amazonaws.com/PMC12851941.1/41586_2025_10014_MOESM1_ESM.pdf
+[model_architecture_specs.input_feature_dim] (AlphaGenome 128 bp benchmark) | 4 DNA channels || SRC: https://pmc-oa-opendata.s3.amazonaws.com/PMC12851941.1/41586_2025_10014_MOESM1_ESM.pdf
+[model_architecture_specs.output_heads] (AlphaGenome 128 bp benchmark) | multiple functional tracks. Use only TF ChIP-seq outputs, for example CTCF at 128-bp resolution || SRC: https://doi.org/10.1038/s41586-025-10014-0 | https://pmc.ncbi.nlm.nih.gov/articles/PMC12851941/ | https://github.com/goo
+[model_architecture_specs.trainable_parameters] (AlphaGenome 128 bp benchmark) | approximately 450 million across tasks, no TF-only count || SRC: https://pmc-oa-opendata.s3.amazonaws.com/PMC12851941.1/41586_2025_10014_MOESM1_ESM.pdf
+[model_architecture_specs.loss_function] (AlphaGenome 128 bp benchmark) | track Poisson and multinomial NLL || SRC: https://pmc-oa-opendata.s3.amazonaws.com/PMC12851941.1/41586_2025_10014_MOESM1_ESM.pdf
+[model_architecture_specs.optimizer] (AlphaGenome 128 bp benchmark) | AdamW || SRC: https://pmc-oa-opendata.s3.amazonaws.com/PMC12851941.1/41586_2025_10014_MOESM1_ESM.pdf
+[model_architecture_specs.training_hyperparameters] (AlphaGenome 128 bp benchmark) | pretraining 15000 steps batch 64 weight decay .4. Distillation 250000 steps || SRC: https://pmc-oa-opendata.s3.amazonaws.com/PMC12851941.1/41586_2025_10014_MOESM1_ESM.pdf
+[model_architecture_specs.extra_specs_json] (AlphaGenome 128 bp benchmark) | {"review_note": "Supplementary Table 3 rows 37–39 distinguish Pearson 0.547519 at 32 bp versus Borzoi and 0.579728 at 128 bp versus Enformer. Duplicate result at 128 bp has two comparators. Gated all-fold weights cannot  || SRC: https://doi.org/10.1038/s41586-025-10014-0 | https://pmc.ncbi.nlm.nih.gov/articles/PMC12851941/ | https://github.com/goo
+[model_architecture_specs.evidence_status] (AlphaGenome 128 bp benchmark) | F+C || SRC: https://doi.org/10.1038/s41586-025-10014-0 | https://pmc.ncbi.nlm.nih.gov/articles/PMC12851941/ | https://github.com/goo
+[model_architecture_specs.source_reference] (AlphaGenome 128 bp benchmark) | https://pmc.ncbi.nlm.nih.gov/articles/PMC12851941/ || SRC: https://doi.org/10.1038/s41586-025-10014-0 | https://pmc.ncbi.nlm.nih.gov/articles/PMC12851941/ | https://github.com/goo
+[model_dataset_association.role] (AlphaGenome 128 bp benchmark) | training and evaluation || SRC: https://doi.org/10.1038/s41586-025-10014-0 | https://pmc.ncbi.nlm.nih.gov/articles/PMC12851941/
+[model_evaluations.model_variant] (AlphaGenome 128 bp benchmark) | AlphaGenome 128 bp benchmark || SRC: https://doi.org/10.1038/s41586-025-10014-0 | https://pmc.ncbi.nlm.nih.gov/articles/PMC12851941/ | https://github.com/goo
+[model_evaluations.comparison_group] (AlphaGenome 128 bp benchmark) | review_alphagenome_dna_tfbs_profile || SRC: https://doi.org/10.1038/s41586-025-10014-0 | https://pmc.ncbi.nlm.nih.gov/articles/PMC12851941/
+[model_evaluations.result_type] (AlphaGenome 128 bp benchmark) | reported result || SRC: https://doi.org/10.1038/s41586-025-10014-0 | https://pmc.ncbi.nlm.nih.gov/articles/PMC12851941/ | https://github.com/goo
+[model_evaluations.metric_name] (AlphaGenome 128 bp benchmark) | Pearson || SRC: https://pmc-oa-opendata.s3.amazonaws.com/PMC12851941.1/41586_2025_10014_MOESM1_ESM.pdf | https://pmc-oa-opendata.s3.amaz
+[model_evaluations.metric_value] (AlphaGenome 128 bp benchmark) | .579728 || SRC: https://pmc-oa-opendata.s3.amazonaws.com/PMC12851941.1/41586_2025_10014_MOESM1_ESM.pdf | https://pmc-oa-opendata.s3.amaz
+[model_evaluations.metric_unit] (AlphaGenome 128 bp benchmark) | correlation || SRC: https://pmc-oa-opendata.s3.amazonaws.com/PMC12851941.1/41586_2025_10014_MOESM1_ESM.pdf | https://pmc-oa-opendata.s3.amaz
+[model_evaluations.prediction_task] (AlphaGenome 128 bp benchmark) | Tracks || SRC: https://doi.org/10.1038/s41586-025-10014-0 | https://pmc.ncbi.nlm.nih.gov/articles/PMC12851941/
+[model_evaluations.evaluation_dataset] (AlphaGenome 128 bp benchmark) | ENCODE / TF ChIP-seq / 128 bp evaluation bins / AlphaGenome 128 bp benchmark || SRC: https://doi.org/10.1038/s41586-025-10014-0 | https://pmc.ncbi.nlm.nih.gov/articles/PMC12851941/
+[model_evaluations.organism] (AlphaGenome 128 bp benchmark) | Human || SRC: https://doi.org/10.1038/s41586-025-10014-0 | https://pmc.ncbi.nlm.nih.gov/articles/PMC12851941/
+[model_evaluations.evaluation_split] (AlphaGenome 128 bp benchmark) | held-out genomic intervals || SRC: https://doi.org/10.1038/s41586-025-10014-0 | https://pmc.ncbi.nlm.nih.gov/articles/PMC12851941/ | https://github.com/goo
+[model_evaluations.experimental_conditions] (AlphaGenome 128 bp benchmark) | 128 bp Enformer human fine-tuned comparator, all TF benchmark || SRC: https://pmc-oa-opendata.s3.amazonaws.com/PMC12851941.1/41586_2025_10014_MOESM3_ESM.xlsx
+[model_evaluations.baseline_comparator] (AlphaGenome 128 bp benchmark) | Enformer human fine-tuned .571569 || SRC: https://doi.org/10.1038/s41586-025-10014-0 | https://pmc.ncbi.nlm.nih.gov/articles/PMC12851941/ | https://pmc-oa-opendat
+[model_evaluations.evidence_status] (AlphaGenome 128 bp benchmark) | reported || SRC: https://doi.org/10.1038/s41586-025-10014-0 | https://pmc.ncbi.nlm.nih.gov/articles/PMC12851941/ | https://github.com/goo
+[model_evaluations.source_reference] (AlphaGenome 128 bp benchmark) | https://pmc.ncbi.nlm.nih.gov/articles/PMC12851941/ · Suppl Table 3 row 38 || SRC: https://doi.org/10.1038/s41586-025-10014-0 | https://pmc.ncbi.nlm.nih.gov/articles/PMC12851941/ | https://github.com/goo
+[model_paper_association.relationship_type] (AlphaGenome 128 bp benchmark) | originating || SRC: https://doi.org/10.1038/s41586-025-10014-0 | https://pmc.ncbi.nlm.nih.gov/articles/PMC12851941/
+[model_tf_association.tf_id] (AlphaGenome 128 bp benchmark) | CTCF · Homo sapiens · P49711 || SRC: https://www.uniprot.org/uniprotkb/P49711/entry | https://doi.org/10.1038/s41586-025-10014-0 | https://pmc.ncbi.nlm.nih.g
+[papers.title] (AlphaGenome 128 bp benchmark) | Advancing regulatory variant effect prediction with AlphaGenome || SRC: https://api.crossref.org/works/10.1038/s41586-025-10014-0 | https://doi.org/10.1038/s41586-025-10014-0
+[papers.authors] (AlphaGenome 128 bp benchmark) | Žiga Avsec, Natasha Latysheva, Jun Cheng, Guido Novati, Kyle R. Taylor, Tom Ward, Clare Bycroft, Lauren Nicolaisen, Eirini Arvaniti, Joshua Pan, Raina Thomas, Vincent Dutordoir, Matteo Perino, Soham De, Alexander Karollu || SRC: https://api.crossref.org/works/10.1038/s41586-025-10014-0 | https://doi.org/10.1038/s41586-025-10014-0
+[papers.year] (AlphaGenome 128 bp benchmark) | 2026 || SRC: https://api.crossref.org/works/10.1038/s41586-025-10014-0 | https://doi.org/10.1038/s41586-025-10014-0
+[papers.journal] (AlphaGenome 128 bp benchmark) | Nature || SRC: https://api.crossref.org/works/10.1038/s41586-025-10014-0 | https://doi.org/10.1038/s41586-025-10014-0
+[papers.doi] (AlphaGenome 128 bp benchmark) | 10.1038/s41586-025-10014-0 || SRC: https://api.crossref.org/works/10.1038/s41586-025-10014-0 | https://doi.org/10.1038/s41586-025-10014-0
+[papers.pubmed_id] (AlphaGenome 128 bp benchmark) | 41606153 || SRC: https://pubmed.ncbi.nlm.nih.gov/41606153/
+[papers.abstract] (AlphaGenome 128 bp benchmark) | Indexed abstract available, pointer only || SRC: https://pmc.ncbi.nlm.nih.gov/articles/PMC12851941/ | https://api.crossref.org/works/10.1038/s41586-025-10014-0 | https:/
+[papers.url] (AlphaGenome 128 bp benchmark) | https://doi.org/10.1038/s41586-025-10014-0 || SRC: https://api.crossref.org/works/10.1038/s41586-025-10014-0 | https://doi.org/10.1038/s41586-025-10014-0
+[papers.citation_count] (AlphaGenome 128 bp benchmark) | 861 || SRC: https://openalex.org/W7125967877
+[papers.data_source] (AlphaGenome 128 bp benchmark) | https://api.crossref.org/works/10.1038/s41586-025-10014-0 || SRC: https://api.crossref.org/works/10.1038/s41586-025-10014-0 | https://doi.org/10.1038/s41586-025-10014-0
+[papers.publication_status] (AlphaGenome 128 bp benchmark) | Published journal article || SRC: https://api.crossref.org/works/10.1038/s41586-025-10014-0 | https://doi.org/10.1038/s41586-025-10014-0
+[transcription_factors.name] (AlphaGenome 128 bp benchmark) | Transcriptional repressor CTCF || SRC: https://www.uniprot.org/uniprotkb/P49711/entry | https://doi.org/10.1038/s41586-025-10014-0 | https://pmc.ncbi.nlm.nih.g
+[transcription_factors.gene_symbol] (AlphaGenome 128 bp benchmark) | CTCF || SRC: https://www.uniprot.org/uniprotkb/P49711/entry | https://doi.org/10.1038/s41586-025-10014-0 | https://pmc.ncbi.nlm.nih.g
+[transcription_factors.organism] (AlphaGenome 128 bp benchmark) | Homo sapiens || SRC: https://www.uniprot.org/uniprotkb/P49711/entry | https://doi.org/10.1038/s41586-025-10014-0 | https://pmc.ncbi.nlm.nih.g
+[transcription_factors.organism_taxon_id] (AlphaGenome 128 bp benchmark) | 9606 || SRC: https://www.uniprot.org/uniprotkb/P49711/entry | https://doi.org/10.1038/s41586-025-10014-0 | https://pmc.ncbi.nlm.nih.g
+[transcription_factors.family] (AlphaGenome 128 bp benchmark) | CTCF zinc-finger protein family || SRC: https://www.uniprot.org/uniprotkb/P49711/entry | https://doi.org/10.1038/s41586-025-10014-0 | https://pmc.ncbi.nlm.nih.g
+[transcription_factors.dbd_class] (AlphaGenome 128 bp benchmark) | C2H2-type 1 || SRC: https://www.uniprot.org/uniprotkb/P49711/entry | https://doi.org/10.1038/s41586-025-10014-0 | https://pmc.ncbi.nlm.nih.g
+[transcription_factors.role] (AlphaGenome 128 bp benchmark) | Function annotation available at UniProt > Function || SRC: https://www.uniprot.org/uniprotkb/P49711/entry | https://doi.org/10.1038/s41586-025-10014-0 | https://pmc.ncbi.nlm.nih.g
+[transcription_factors.uniprot_id] (AlphaGenome 128 bp benchmark) | P49711 || SRC: https://www.uniprot.org/uniprotkb/P49711/entry | https://doi.org/10.1038/s41586-025-10014-0 | https://pmc.ncbi.nlm.nih.g
+[transcription_factors.jaspar_id] (AlphaGenome 128 bp benchmark) | MA1930.2 || SRC: https://jaspar.elixir.no/api/v1/matrix/MA1930.2/ | https://www.uniprot.org/uniprotkb/P49711/entry
+[transcription_factors.encode_id] (AlphaGenome 128 bp benchmark) | /targets/CTCF-human/ || SRC: https://www.encodeproject.org/experiments/ENCSR000APF/?format=json
+[transcription_factors.description] (AlphaGenome 128 bp benchmark) | Transcriptional repressor CTCF · Homo sapiens || SRC: https://www.uniprot.org/uniprotkb/P49711/entry | https://doi.org/10.1038/s41586-025-10014-0 | https://pmc.ncbi.nlm.nih.g
+[transcription_factors.data_source] (AlphaGenome 128 bp benchmark) | https://www.uniprot.org/uniprotkb/P49711/entry || SRC: https://www.uniprot.org/uniprotkb/P49711/entry | https://doi.org/10.1038/s41586-025-10014-0 | https://pmc.ncbi.nlm.nih.g

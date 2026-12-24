@@ -1,0 +1,483 @@
+=== 01_EpiXFormer.docx ===
+Supplementary Material
+EpiXFormer: a cross-attention neural network for predicting cell type-specific transcription factor binding sites
+Yonglin Peng1, Xinhua Liu2, Jun Wu3, Sang Lin1, Shengxuan Zhan1, Hua Li4, Ju Wang5, Xiaodong Zhao1
+1 Shanghai Center for Systems Biomedicine, Key Laboratory of Systems Biomedicine (Ministry of Education), Shanghai Jiao Tong University, Shanghai 200240, China
+2 Department of Biochemistry and Molecular Biology, School of Basic Medical Sciences, Hangzhou Normal University, Hangzhou 311121, China
+3 The Center for Bioinformatics and Computational Biology, Shanghai Key Laboratory of Regulatory Biology, the Institute of Biomedical Sciences and School of Life Sciences, East China Normal University, Shanghai 200241, China
+4 Jiangsu Province Engineering Research Center of Development and Translation of Key Technologies for Chronic Disease Prevention and Control, Suzhou Vocational Health College, Suzhou 215009, China
+5 School of Biomedical Engineering, Tianjin Medical University, Tianjin 300070, China
+Corresponding authors: xiaodongzhao@sjtu.edu.cn (X. Zhao), wangju@tmu.edu.cn (J. Wang)
+Supplementary Notes
+1. The neural network architecture of EpiXFormer
+Embeddings. Similar to other sequence transduction models, we used learned embeddings to convert the input tokens into vectors of dimensionality , and . This approach allowed the effective encoding of the complex interplay of epigenomic information into a model-processable format.
+Positional Encoding. To enable the model to leverage the sequential order inherent in the epigenetic context, positional information regarding the relative or absolute placement of tokens within the context was incorporated. To this end, we added "positional encodings" to the input embeddings at the start of the encoder. The positional encodings shared the same dimensionality as the embeddings, allowing for direct summation. Here, we used sine and cosine functions of different frequencies, same as vanilla Transformer:
+Where the  was the position and  was the dimensionality.
+CNN layer. The CNN layer consisted of a single convolutional layer followed by a rectified linear unit (ReLU). The one-dimensional convolution operation was applied along the sequence to detect the key determinants of TF binding that would trigger an activation. This process not only enhanced the model's capacity to identify sequence patterns but also primed the sequence data for subsequent processing by the downstream layers. To ensure the continuity of motif information captured through CNN kernel scanning, a transpose operation was applied to the output of the CNN before it was fed into the decoder module.
+Multi-Head Attention. An attention function could be described as a mapping from a query and a set of key-value pairs to an output. The output was computed as a weighted sum of the values, where the weight assigned to each value was computed by a compatibility function of the query with the corresponding key. Give the input queries and keys of dimensionality , and values of dimensionality . The dot product of the query with each key was computed, divided by , and subsequently passed through a softmax function to derive the weights for the values. In practice, the attention function was computed simultaneously for a set of queries, aggregated into a matrix Q. Similarly, the keys and values were aggregated into matrices K and V, respectively. Consequently, the matrix of outputs was computed as:
+Multi-head attention enabled the model to concurrently attend to information from distinct representation subspaces at different positions. The computation was as follow:
+where
+Position-wise Feed-Forward Networks. In addition to attention sub-layers, each layer within both the encoder and decoder contained a fully connected feed-forward network, which was applied to each position separately and identically. The network consisted of two linear transformations with a ReLU activation in between.
+While the linear transformations were the same across different positions, they used different parameters. The dimensions of input and output were both , and the inner-layer had dimension .
+2. Data collection and processing
+We curated training data from the ENCODE portal, focusing on seven types of epigenomic information, including chromatin accessibility and six histone modifications (H3K27ac, H3K27me3, H3K36me3, H3K4me1, H3K4me3 and H3K9me3). Particularly, the data generated through the assay for transposase-accessible chromatin by sequencing (ATAC-seq), a method to profile the chromatin accessibility landscape of a given cell type, was used as chromatin accessibility information. Seven cell lines (GM12878, HCT116, HepG2, IMR-90, K562, MCF-7 and SK-N-SH) were selected since they contained all the epigenomic information data described above. To perform cross-cell line training, we conducted a comprehensive search to find DBPs that had available ChIP-seq data in at least four of the seven cell lines. Finally, 33 TFs (ATF3, BHLHE40, CEBPB, CREB1, CTCF, EGR1, ELF1, ELK1, FOS, FOXK2, FOXM1, GABPA, JUND, MAFK, MAX, MAZ, MXI1, MYC, NRF1, REST, RFX5, SP1, SRF, TCF12, TCF7L2, TEAD4, USF1, USF2, YY1, ZBTB33, ZBTB40, ZNF24, and ZNF274) and 11 non-specific DBPs (CHD1, CHD2, EP300, HDAC2, POLR2A, RAD21, RCOR1, SIN3A, SMC3, TAF1, and TARDBP) met the criterion and were retained. The processed peak files (in “bed narrowPeak” format) derived from ChIP-seq experiments of DBPs and histone modifications, as well as ATAC-seq experiments, were downloaded from ENCODE. All the files were generated using the ENCODE4 uniform processing pipelines.
+In the ENCODE portal, multiple experiments may have been conducted for a DBP-cell type combination, often produced by different laboratories. In order to find the optimal dataset for model training, we excluded any experiment with a red flag, which means serious data quality issues at first. Then, those experiments subjected to experimental perturbations, such as genetic modifications, were excluded to ensure that ChIP-seq and ATAC-seq data were derived under identical experimental conditions. For those experiments with multiple available peak files, the most recently released file with the highest number of reproducible peaks determined by IDR analysis was selected. For each peak file, the peak regions located outside of chromosomes 1-22, X and Y, and those with q-value > 0.01 were filtered out. In addition, the files with fewer than 1,000 remaining peaks after filtering were excluded to ensure that there was sufficient data for robust model training.
+3. Training procedure
+The models were trained through optimization of the cross-entropy loss function via stochastic gradient descent using the ADAM optimizer. This procedure was carried out over 10 epochs with a batch size of 32 and a learning rate of 0.001. The weights of all model layers were initialized using the Glorot uniform initializer. Each model was trained with 10 iterations, and from these, the top 3 performing models were chosen for further comparative analysis and model interpretation. Our implementation was executed in Python using the TensorFlow framework (version 2.12.0) and trained on a NVIDIA GeForce RTX 4090 GPU.
+Training strategy. We developed a series of models with different training strategies based on the differences in input data. Base-model took DNA sequence and all seven types of epigenomic information as input data. Semi-model used less input information compared to the base-model. The semi-models included: ATAC-model, utilizing DNA sequence data and chromatin accessibility data; H3K27ac-model, incorporating DNA sequence data and H3K27ac data; Epi-core model, utilizing DNA sequence data and a combination of core histone modification data (H3K27me3, H3K36me3, H3K4me1, H3K4me3 and H3K9me3); and DNA-only model, utilizing DNA sequence data only. To complete the training of the cross-model, we combined data from all available cell lines for a certain DBP, and constructed new training dataset and test dataset in the same proportions as previously. The batch size was set to 64 to increase training speed.
+4. Evaluation metrics
+The performance of models was assessed by using seven metrics: Accuracy, Recall, Precision, F1 score, Matthews correlation coefficient (MCC), the area under the receiver operating characteristic curve (AUROC) and the area under the Precision-Recall curve (AUPRC).
+Accuracy measures the proportion of samples correctly predicted by the model among the total number of cases examined:
+where TP is True positive; FP is False positive; TN is True negative; FN is False negative.
+Precision and Recall are defined as:
+F1 score is the harmonic mean of Precision and Recall, defined as:
+The MCC can be calculated using the formula:
+AUROC provides a threshold-independent metric for evaluating model performance by summarizing sensitivity and specificity across various classification thresholds. Sensitivity and specificity are defined as follows:
+AUPRC is determined by integrating the precision values with respect to recall across varying thresholds.
+5. Comparison to other TFBS prediction methods
+For the 6 common TFs (CTCF, EGR1, GABPA, JUND, MAX and REST) across the ENCODE-DREAM benchmark, the maxATAC benchmark and our collected TFs, we compared test AUPRCs of EpiXFormer with those of FactorNet, DeepGRN, Leopard and maxATAC reported in their respective publications. The AUPRCs were calculated on the testing chromosomes (Chr1, Chr8 and Chr21). The chromosomes were segmented into 200 bp bins sliding every 100 bp, and each bin was labeled as either bound or unbound depending on its overlap with the ChIP-seq peaks. For each testing TF-cell type pair, we randomly sampled 200,000 bins and then calculated the prediction AUPRC 10 times.
+6. Processing of ChIP-seq and ATAC-seq data
+The sequencing reads were assessed for adapter contamination and read quality statistics using FastQC (v0.12.1). TrimGalore (v0.6.2) was employed to remove adapter sequences and trim the low-quality bases. Those reads shorter than 20 bp after trimming were excluded from the analysis. Trimmed reads were aligned to the reference genome (hg38 for human and mm10 for mouse) using Bowtie2 (v2.1.0), followed by quality filtering with Samtools (v1.12) (-F 1804 -q 30) and removal of PCR duplicates using Picard (v3.0). Peak calling was conducted using MACS2 (v2.2.7.1) and peaks with q < 0.05 were retained. Bedtools (v2.31.0) suite was used to merge peaks from different cell lines (bedtools merge -d 200).
+Supplementary Figures
+Figure S1. (A) AUPRCs, (B) Accuracy, (C) Recall, (D) Precision, (E) F1 score and (F) MCC of 199 DBP-cell type pairs calculated from the testing datasets using EpiXFormer base-model. Each dot represented the average value of the top three performing models for a certain DBP-cell type pair. (G) Illustration of input data for ATAC-model. The epigenomic information was masked except for chromatin accessibility.
+Figure S2. (A) Heatmap of 94,590 merged binding sites of CTCF across the seven collected cell lines. K-means cluster analysis revealed a high degree of overlap between predicted and real binding sites. (B) Jaccard index between predicted and real binding sites of CTCF across the seven cell lines. (C-F) Top 10 most significantly enriched Gene Ontology terms of predicted cell type-specific EP300 binding sites in HepG2 (C), K562 (D), MCF-7 (E) and SK-N-SH (F).
+Figure S3. (A) Cross-attention score of 40 kb region (split into 200 bins of 200 bp each) surrounding EP300 binding sites in each cell line. The attention score was normalized using the Min-Max method. (B) Pearson correlation coefficient of attention scores of EP300 across five cell lines. (C-H) Cross-attention scores of all TFs in HCT116 (C), HepG2 (D), IMR-90 (E), SK-N-SH (F), K562(G) and MCF-7 (H) cell lines. For each TF, the scores from two models were displayed. The DBD families that TFs belong to were annotated.
+Figure S4. (A-F) Motifs of TFs learned by EpiXFormer models in HCT116 (A), MCF-7 (B), IMR-90 (C), HepG2 (D), K562 (E) and SK-H-SH (F), along with known motifs from the JASPAR database. The p-value indicated the level of similarity, computed using the Tomtom software.
+Figure S5. (A, B) AUPRCs for binding site prediction of collected DBPs that were calculated using base-models trained with cross-cell strategy. (C) Biological processes related to MYC target genes in PDAC cells. (D) IGV tracks of the predicted MYC binding sites, MYC ChIP-seq profile and epigenomic profiles surrounding Cxcl10 TSS-proximal region in MEF, pre-iPSC, ESC and PDAC cells.
+
+=== 01_EpiXFormer.xlsx (Table S1, S2, S3, S6) ===
+-- Table S1 (showing up to 40 rows) --
+# The detailed parameters for each module in EpiXFormer network.
+#
+Convolution layer | Conv1D(filters=24, kernel_size=12, activation='relu')
+Embedding layer | Enbedding(input_dim=2187, out_dim=32); Dropout(rate=0.1)
+Encoder
+Multi-head attention layer | MultiHeadAttention(num_heads=l, key_dim=32, dropout=0.1)
+Feed forward layer | Dense(units=128, activation='relu'); Dense(units=32); Dropout(rate=0.1)
+Nx | num_layers=l
+Decoder | same as Encoder
+Linear | Dense(units=32, activation='relu'); Dense(units=1)
+-- Table S2 (showing up to 40 rows) --
+# The number of original binding sites, filtered binding sites, potential binding sites (identified with FIMO, p=0.0001) and number of samples for training  model of DBPs in various cell lines. 
+#
+DNA-binding protein | GM12878 |  |  |  |  |  | HCT116 |  |  |  | 
+ | Original | Filtered | FIMO_pos | FIMO_neg | Samples | Positive sample ratio | Original | Filtered | FIMO_pos | FIMO_neg | Samples
+ATF3 | 4024 | 3527 | 390 | 86521 | 93575 | 3.7999999999999999E-2 | 3694 | 703 | 394 | 86517 | _
+BHLHE40 | 49176 | 47538 | 5046 | 51930 | 147006 | 0.32300000000000001 | 29404 | _ | _ | _ | _
+CEBPB | 5174 | 253 | 171 | 85156 | _ | _ | 17686 | 5847 | 2522 | 82805 | 94499
+CTCF | 41952 | 39923 | 23521 | 73430 | 153276 | 0.26 | 52578 | 51299 | 26822 | 70129 | 172727
+EGR1 | 20510 | 18669 | 8692 | 65636 | 102974 | 0.18099999999999999 | 15041 | 8067 | 5931 | 68397 | 84531
+ELF1 | 34707 | 32032 | 5180 | 94376 | 158440 | 0.20200000000000001 | 5380 | 2641 | 1245 | 98311 | 103593
+ELK1 | 7245 | 3910 | 3898 | 83682 | 91502 | 4.2999999999999997E-2 | _ | _ | _ | _ | _
+FOXM1 | 22380 | 11693 | 192 | 66064 | 89450 | 0.13100000000000001 | _ | _ | _ | _ | _
+GABPA | 13948 | 8818 | 1267 | 76636 | 94272 | 9.4E-2 | _ | _ | _ | _ | _
+JUND | 7602 | 4600 | 630 | 75462 | 84662 | 5.3999999999999999E-2 | 24426 | 11708 | 629 | 75463 | 98879
+MAFK | 7368 | 5250 | 2151 | 64494 | 74994 | 7.0000000000000007E-2 | 47213 | _ | _ | _ | _
+MYC | 4950 | 3949 | 655 | 60151 | 68049 | 5.8000000000000003E-2 | _ | _ | _ | _ | _
+NRF1 | 5107 | 3672 | 8463 | 70516 | 77860 | 4.7E-2 | _ | _ | _ | _ | _
+REST | 6119 | 6033 | 2594 | 82382 | 94448 | 6.4000000000000001E-2 | 2974 | 2073 | 2117 | 82859 | 87005
+RFX5 | 5827 | 3591 | 733 | 61701 | 68883 | 5.1999999999999998E-2 | 3158 | _ | _ | _ | _
+SP1 | 15592 | 15460 | 4067 | 61705 | 92625 | 0.16700000000000001 | 30628 | 19827 | 4940 | 60832 | 100486
+SRF | 18489 | 13361 | 5427 | 88691 | 115413 | 0.11600000000000001 | 10412 | 3288 | 1376 | 92742 | 99318
+TCF7L2 | _ | _ | _ | _ | _ | _ | 19159 | 18790 | 1381 | 72339 | 109919
+USF1 | 8461 | 7215 | 3272 | 83892 | 98322 | 7.2999999999999995E-2 | 10617 | 4855 | 4535 | 82629 | 92339
+USF2 | 4450 | 4403 | 2202 | 48944 | 57750 | 7.5999999999999998E-2 | 18816 | _ | _ | _ | _
+YY1 | 37261 | 36869 | 3851 | 76252 | 149990 | 0.246 | 18546 | 18232 | 2174 | 77929 | 114393
+ZBTB33 | 6784 | 6411 | 626 | 58540 | 71362 | 0.09 | 5817 | 5012 | 1967 | 57199 | 67223
+ZBTB40 | 18023 | 16006 | 3287 | 54477 | 86489 | 0.185 | _ | _ | _ | _ | _
+ZNF24 | 16596 | 4719 | 10228 | 56111 | 65549 | 7.1999999999999995E-2 | _ | _ | _ | _ | _
+ZNF274 | 400 | 167 | 259 | 50327 | _ | _ | 1093 | 179 | 502 | 50084 | _
+CREB1 | 28276 | 27300 | 0 | 0 | 54600 | 0.5 | _ | _ | _ | _ | _
+FOS | 2043 | 1768 | 0 | 0 | 3536 | 0.5 | 36896 | _ | _ | _ | _
+FOXK2 | 5034 | 2283 | 0 | 0 | 4566 | 0.5 | _ | _ | _ | _ | _
+MAX | 13605 | 11491 | 0 | 0 | 22982 | 0.5 | 33689 | 21141 | 0 | 0 | 42282
+MAZ | 23166 | 18521 | 0 | 0 | 37042 | 0.5 | 27858 | _ | _ | _ | _
+MXI1 | 21737 | 6995 | 0 | 0 | 13990 | 0.5 | 22004 | _ | _ | _ | _
+TCF12 | 25023 | 24804 | 0 | 0 | 49608 | 0.5 | _ | _ | _ | _ | _
+TEAD4 | _ | _ | _ | _ | _ | _ | 6876 | 2209 | 0 | 0 | 4418
+CHD1 | 5674 | 3762 | _ | _ | 7524 | 0.5 | 6269 | _ | _ | _ | _
+CHD2 | 18859 | 17001 | _ | _ | 34002 | 0.5 | _ | _ | _ | _ | _
+EP300 | 21068 | 19666 | _ | _ | 39332 | 0.5 | _ | _ | _ | _ | _
+-- Table S3 (showing up to 40 rows) --
+# The prediction performance of EpiXFormer for 43 DBPs (32 TFs and 11 ns-DBPs), measured with AUROC, AUPRC, Accuracy, Recall, Precision, F1 score, and MCC.
+#
+DNA-binding protein | AUROC | AUPRC | Accuracy | Recall | Precision | F1 score | MCC | Cell line | Type | DNA-binding protein | AUROC
+ATF3 | 0.98919999999999997 | 0.93459999999999999 | 0.99319999999999997 | 0.87609999999999999 | 0.86709999999999998 | 0.87119999999999997 | 0.87329999999999997 | GM12878 | TF | CHD1 | 0.99199999999999999
+ATF3 | 0.98460000000000003 | 0.93679999999999997 | 0.99360000000000004 | 0.84960000000000002 | 0.90249999999999997 | 0.87480000000000002 | 0.86780000000000002 | HepG2 | TF | CHD1 | 0.99
+ATF3 | 0.99439999999999995 | 0.98909999999999998 | 0.9768 | 0.96409999999999996 | 0.96409999999999996 | 0.96409999999999996 | 0.94530000000000003 | K562 | TF | CHD1 | 0.99299999999999999
+BHLHE40 | 0.99590000000000001 | 0.99119999999999997 | 0.98080000000000001 | 0.97760000000000002 | 0.96630000000000005 | 0.97189999999999999 | 0.95740000000000003 | GM12878 | TF | CHD1 | 0.99360000000000004
+BHLHE40 | 0.99299999999999999 | 0.94169999999999998 | 0.98939999999999995 | 0.92769999999999997 | 0.85719999999999996 | 0.89019999999999999 | 0.88749999999999996 | HepG2 | TF | CHD2 | 0.99470000000000003
+BHLHE40 | 0.99460000000000004 | 0.98519999999999996 | 0.98060000000000003 | 0.9637 | 0.95330000000000004 | 0.95850000000000002 | 0.94479999999999997 | IMR-90 | TF | CHD2 | 0.99360000000000004
+BHLHE40 | 0.99509999999999998 | 0.98329999999999995 | 0.97950000000000004 | 0.97270000000000001 | 0.93489999999999995 | 0.95340000000000003 | 0.94299999999999995 | K562 | TF | CHD2 | 0.99399999999999999
+CEBPB | 0.99209999999999998 | 0.95699999999999996 | 0.99170000000000003 | 0.90580000000000005 | 0.91 | 0.90790000000000004 | 0.90310000000000001 | HCT116 | TF | CHD2 | 0.97670000000000001
+CEBPB | 0.99590000000000001 | 0.98960000000000004 | 0.98360000000000003 | 0.98480000000000001 | 0.96040000000000003 | 0.97240000000000004 | 0.96240000000000003 | HepG2 | TF | EP300 | 0.99260000000000004
+CEBPB | 0.99629999999999996 | 0.99460000000000004 | 0.98219999999999996 | 0.98019999999999996 | 0.97929999999999995 | 0.97970000000000002 | 0.96289999999999998 | IMR-90 | TF | EP300 | 0.99399999999999999
+CEBPB | 0.99470000000000003 | 0.98899999999999999 | 0.97899999999999998 | 0.97350000000000003 | 0.96160000000000001 | 0.96750000000000003 | 0.9516 | K562 | TF | EP300 | 0.98880000000000001
+CEBPB | 0.99409999999999998 | 0.98619999999999997 | 0.98099999999999998 | 0.96279999999999999 | 0.96130000000000004 | 0.96199999999999997 | 0.94789999999999996 | MCF-7 | TF | EP300 | 0.99229999999999996
+CREB1 | 0.9929 | 0.98939999999999995 | 0.96760000000000002 | 0.96489999999999998 | 0.95569999999999999 | 0.96020000000000005 | 0.93089999999999995 | GM12878 | TF | EP300 | 0.9577
+CREB1 | 0.99380000000000002 | 0.99250000000000005 | 0.96799999999999997 | 0.96260000000000001 | 0.97199999999999998 | 0.96730000000000005 | 0.93120000000000003 | HepG2 | TF | HDAC2 | 0.96030000000000004
+CREB1 | 0.99450000000000005 | 0.98399999999999999 | 0.97189999999999999 | 0.97350000000000003 | 0.93130000000000002 | 0.95189999999999997 | 0.93669999999999998 | K562 | TF | HDAC2 | 0.99580000000000002
+CREB1 | 0.99129999999999996 | 0.98880000000000001 | 0.96209999999999996 | 0.96519999999999995 | 0.95889999999999997 | 0.96199999999999997 | 0.92220000000000002 | MCF-7 | TF | HDAC2 | 0.98629999999999995
+CTCF | 0.99119999999999997 | 0.98209999999999997 | 0.97150000000000003 | 0.93700000000000006 | 0.95279999999999998 | 0.94479999999999997 | 0.92559999999999998 | GM12878 | TF | HDAC2 | 0.99380000000000002
+CTCF | 0.99109999999999998 | 0.98560000000000003 | 0.9677 | 0.94610000000000005 | 0.95140000000000002 | 0.9486 | 0.92659999999999998 | HCT116 | TF | POLR2A | 0.99019999999999997
+CTCF | 0.99109999999999998 | 0.98680000000000001 | 0.96640000000000004 | 0.95020000000000004 | 0.95709999999999995 | 0.95350000000000001 | 0.92789999999999995 | HepG2 | TF | POLR2A | 0.99180000000000001
+CTCF | 0.99129999999999996 | 0.98140000000000005 | 0.96699999999999997 | 0.95469999999999999 | 0.93020000000000003 | 0.94230000000000003 | 0.92230000000000001 | IMR-90 | TF | POLR2A | 0.99399999999999999
+CTCF | 0.99170000000000003 | 0.98550000000000004 | 0.9667 | 0.95569999999999999 | 0.94699999999999995 | 0.95130000000000003 | 0.92800000000000005 | K562 | TF | POLR2A | 0.98899999999999999
+CTCF | 0.99309999999999998 | 0.98960000000000004 | 0.97330000000000005 | 0.95299999999999996 | 0.96709999999999996 | 0.96 | 0.93859999999999999 | MCF-7 | TF | POLR2A | 0.97460000000000002
+CTCF | 0.99129999999999996 | 0.98440000000000005 | 0.96640000000000004 | 0.95840000000000003 | 0.94099999999999995 | 0.9496 | 0.92810000000000004 | SK-N-SH | TF | POLR2A | 0.99490000000000001
+EGR1 | 0.99439999999999995 | 0.9798 | 0.98429999999999995 | 0.96750000000000003 | 0.93159999999999998 | 0.94899999999999995 | 0.94379999999999997 | GM12878 | TF | RAD21 | 0.99209999999999998
+EGR1 | 0.99209999999999998 | 0.96950000000000003 | 0.99160000000000004 | 0.93149999999999999 | 0.94520000000000004 | 0.93830000000000002 | 0.93069999999999997 | HCT116 | TF | RAD21 | 0.99490000000000001
+EGR1 | 0.99450000000000005 | 0.98939999999999995 | 0.98089999999999999 | 0.97230000000000005 | 0.9627 | 0.96750000000000003 | 0.95520000000000005 | K562 | TF | RAD21 | 0.99409999999999998
+EGR1 | 0.98470000000000002 | 0.95830000000000004 | 0.99170000000000003 | 0.91610000000000003 | 0.92879999999999996 | 0.92230000000000001 | 0.92079999999999995 | MCF-7 | TF | RAD21 | 0.99250000000000005
+ELF1 | 0.99609999999999999 | 0.9869 | 0.98719999999999997 | 0.97709999999999997 | 0.95740000000000003 | 0.96709999999999996 | 0.96040000000000003 | GM12878 | TF | RAD21 | 0.99480000000000002
+ELF1 | 0.99180000000000001 | 0.95679999999999998 | 0.99650000000000005 | 0.89959999999999996 | 0.92049999999999998 | 0.90949999999999998 | 0.90739999999999998 | HCT116 | TF | RAD21 | 0.99419999999999997
+ELF1 | 0.99529999999999996 | 0.98250000000000004 | 0.98850000000000005 | 0.97070000000000001 | 0.94779999999999998 | 0.95909999999999995 | 0.95299999999999996 | HepG2 | TF | RAD21 | 0.98360000000000003
+ELF1 | 0.99660000000000004 | 0.99019999999999997 | 0.98950000000000005 | 0.97760000000000002 | 0.96840000000000004 | 0.97299999999999998 | 0.9667 | K562 | TF | RCOR1 | 0.9909
+ELF1 | 0.99570000000000003 | 0.98099999999999998 | 0.98939999999999995 | 0.9728 | 0.94489999999999996 | 0.95860000000000001 | 0.9536 | MCF-7 | TF | RCOR1 | 0.98150000000000004
+ELF1 | 0.99519999999999997 | 0.9758 | 0.99229999999999996 | 0.96489999999999998 | 0.92190000000000005 | 0.94289999999999996 | 0.94010000000000005 | SK-N-SH | TF | RCOR1 | 0.98670000000000002
+ELK1 | 0.99039999999999995 | 0.93020000000000003 | 0.99219999999999997 | 0.92959999999999998 | 0.84079999999999999 | 0.88109999999999999 | 0.88219999999999998 | GM12878 | TF | RCOR1 | 0.97629999999999995
+ELK1 | 0.96489999999999998 | 0.86040000000000005 | 0.99460000000000004 | 0.82140000000000002 | 0.83179999999999998 | 0.82520000000000004 | 0.82609999999999995 | K562 | TF | RCOR1 | 0.96779999999999999
+ELK1 | 0.97189999999999999 | 0.91659999999999997 | 0.99129999999999996 | 0.89600000000000002 | 0.88449999999999995 | 0.89 | 0.88829999999999998 | MCF-7 | TF | SIN3A | 0.99670000000000003
+FOS | 0.99280000000000002 | 0.96360000000000001 | 0.99150000000000005 | 0.95909999999999995 | 0.8639 | 0.90849999999999997 | 0.91659999999999997 | GM12878 | TF | SIN3A | 0.99770000000000003
+-- Table S6 (showing up to 40 rows) --
+#The accession numbers of files used in the study downloaded from ENCODE project.
+#
+Experiment ID | Cell line | Assay | Target | Accession Number
+ENCSR637XSC | GM12878 | ATAC-seq | ENCFF748UZH
+ENCSR000AKC | GM12878 | ChIP-seq | H3K27ac | ENCFF023LTU
+ENCSR000DRX | GM12878 | ChIP-seq | H3K27me3 | ENCFF695ETB
+ENCSR000DRW | GM12878 | ChIP-seq | H3K36me3 | ENCFF475QVQ
+ENCSR000AKF | GM12878 | ChIP-seq | H3K4me1 | ENCFF321BVG
+ENCSR057BWO | GM12878 | ChIP-seq | H3K4me3 | ENCFF998CEU
+ENCSR000AOX | GM12878 | ChIP-seq | H3K9me3 | ENCFF725UFY
+ENCSR000BJY | GM12878 | ChIP-seq | ATF3 | ENCFF882AEU
+ENCSR987MTA | GM12878 | ChIP-seq | BHLHE40 | ENCFF445XYV
+ENCSR000BRX | GM12878 | ChIP-seq | CEBPB | ENCFF955YFB
+ENCSR000DZE | GM12878 | ChIP-seq | CHD1 | ENCFF753HYW
+ENCSR000DZR | GM12878 | ChIP-seq | CHD2 | ENCFF351VXQ
+ENCSR000BUF | GM12878 | ChIP-seq | CREB1 | ENCFF053UZX
+ENCSR000AKB | GM12878 | ChIP-seq | CTCF | ENCFF797SDL
+ENCSR000BMQ | GM12878 | ChIP-seq | EGR1 | ENCFF637UJN
+ENCSR841NDX | GM12878 | ChIP-seq | ELF1 | ENCFF479HJF
+ENCSR000DZB | GM12878 | ChIP-seq | ELK1 | ENCFF164MPE
+ENCSR000DZG | GM12878 | ChIP-seq | EP300 | ENCFF926AKK
+ENCSR000EYZ | GM12878 | ChIP-seq | FOS | ENCFF571DGT
+ENCSR861JUQ | GM12878 | ChIP-seq | FOXK2 | ENCFF639XYN
+ENCSR000BRU | GM12878 | ChIP-seq | FOXM1 | ENCFF549GKZ
+ENCSR331HPA | GM12878 | ChIP-seq | GABPA | ENCFF093KLR
+ENCSR330OEO | GM12878 | ChIP-seq | HDAC2 | ENCFF581FMI
+ENCSR000DYS | GM12878 | ChIP-seq | JUND | ENCFF134BQO
+ENCSR000DYV | GM12878 | ChIP-seq | MAFK | ENCFF436SJS
+ENCSR000DZF | GM12878 | ChIP-seq | MAX | ENCFF361EVH
+ENCSR000DZA | GM12878 | ChIP-seq | MAZ | ENCFF467VSF
+ENCSR000DZI | GM12878 | ChIP-seq | MXI1 | ENCFF376AEL
+ENCSR000DKU | GM12878 | ChIP-seq | MYC | ENCFF214XPD
+ENCSR000DZO | GM12878 | ChIP-seq | NRF1 | ENCFF652BRY
+ENCSR000BGD | GM12878 | ChIP-seq | POLR2A | ENCFF535TAL
+ENCSR000BMY | GM12878 | ChIP-seq | RAD21 | ENCFF940IMA
+ENCSR000DZC | GM12878 | ChIP-seq | RCOR1 | ENCFF470ZMK
+ENCSR000BQS | GM12878 | ChIP-seq | REST | ENCFF262MRD
+ENCSR000DZW | GM12878 | ChIP-seq | RFX5 | ENCFF601WHE
+ENCSR000DYX | GM12878 | ChIP-seq | SIN3A | ENCFF013QNV
+ENCSR000DZP | GM12878 | ChIP-seq | SMC3 | ENCFF837YJA
+
+=== 02_maxATAC s002 & s003 ===
+-- s002 Round Robin Column Names --
+Round Robin Benchmark Results | 
+Column Name | Description
+TF | The name of the TF
+CT | The name of the cell type
+maxATAC_AUPR | AUPR for maxATAC based predictions
+maxATAC_Precision_at_5%_Recall | maxATAC based prediction precision at 5% recall
+maxATAC_Precision_at_10%_Recall | maxATAC based prediction precision at 10% recall
+maxATAC_log2FC_AUPR_AUPR_Random | maxATAC based prediction AUPR divided by the random AUPR and then log2 transformed for each TF model.
+MOODS_AUPR | AUPR for MOODS based predictions. These represent predictions from TF motif scanning in ATAC-seq peaks. 
+MOODS_Precision_at_5%_Recall | MOODS based prediction precision at 5% recall
+-- s002 Round Robin Benchmarking Result --
+TF | CT | maxATAC_AUPR | maxATAC_Precision_at_5%_Recall | maxATAC_Precision_at_10%_Recall | maxATAC_log2FC_AUPR_AUPR_Random | MOODS_AUPR | MOODS_Precision_at_5%_Recall | MOODS_Precision_at_10%_Recall | MOODS_log2FC_AUPRC_Random_AUPRC | maxATAC_AVG_AUPR | maxATAC_AVG_Precision_at_5%_Recall
+CEBPB | A549 | 0.41918415767691702 | 0.93496518342391299 | 0.81863119526273798 | 7.5400922733278799 | 0.10401185779236199 | 0.61356649043190503 | 0.501067989270637 | 6.2237087969869904 | 0.31132037483647501 | 0.86594090813758295
+BHLHE40 | K562 | 0.53361964122632999 | 0.94463865127902202 | 0.85376632978544498 | 6.2760042144311203 | 6.4972138533830798E-2 | 0.55076941370728905 | 0.338939704936214 | 4.7287702805197096 | 0.361734421128869 | 0.94010801002223798
+SREBF1 | A549 | 0.28329309214222298 | 0.93029541446208097 | 0.73820662768031098 | 10.2199160006338 | 0.105872923608912 | 0.75280349794238599 | 0.51754262198706602 | 9.0942439493967893 | 0.38859397812693303 | 0.93029541446208097
+CUX1 | MCF-7 | 0.231153229769956 | 0.664934664603687 | 0.54275639588328795 | 6.6932410154222701 | 2.7368058617903899E-2 | 0.21669542290477301 | 0.2195453759962 | 5.0661696416839197 | 4.4656963824604698E-2 | 0.28348773165661001
+RFX1 | HepG2 | 0.60705392172842898 | 0.96595242848890195 | 0.94870341845793404 | 9.2812171942017105 | 0.15577674219951401 | 0.803539652467673 | 0.69027916042053405 | 7.4566849506604598 | 0.59123904268785799 | 1.00045085662759
+USF2 | GM12878 | 0.645956050721186 | 1.0009803921568601 | 0.96684946152948903 | 9.7259840019886603 | 0.166060813398307 | 0.73355995947818997 | 0.49271539197652298 | 8.08296617164868 | 0.49367642656573602 | 0.97834156152062701
+RFX5 | SK-N-SH | 0.30171638938219097 | 0.730355816499205 | 0.65975221616401103 | 7.5312037123039604 | 3.3715145682886798E-2 | 0.22596234811593 | 0.111766387941637 | 5.1481550162279497 | 0.38218141361379898 | 0.89437477773036
+E4F1 | GM12878 | 0.260755419394541 | 0.43903105158545702 | 0.47093391549025798 | 7.9399234508814196 | 0 | 0 | 0 | 0 | 0.51629965734418404 | 1.00041425020712
+USF2 | SK-N-SH | 0.50806486683766106 | 1.00109649122807 | 1.00197368421052 | 10.3065588641185 | 0.14954986383347299 | 0.454714498510427 | 0.44988736364147502 | 8.6932920028616305 | 0.618715339464744 | 1.00109649122807
+-- s002 maxATAC vs Leopard --
+AUPR | Precision @ 5% Recall
+CT | TF | Leopard | maxATAC | CT | TF | Leopard | maxATAC
+A549 | CTCF | 0.71123693239531005 | 0.77177106127193895 | A549 | CTCF | 0.99695325958484005 | 0.99596613670027301
+A549 | MAX | 0.397723658710327 | 0.64564227340244995 | A549 | MAX | 0.88717238552256705 | 0.94553563086132097
+A549 | REST | 0.290620919867907 | 0.34084326116313401 | A549 | REST | 0.96178127428127402 | 0.99062675750614904
+GM12878 | CTCF | 0.618605335915973 | 0.73829323406398994 | GM12878 | CTCF | 1 | 0.99513639784284202
+GM12878 | EGR1 | 0.55100523678590196 | 0.18503757338194499 | GM12878 | EGR1 | 0.91528238914804905 | 0.477266943484774
+GM12878 | GABPA | 0.17170271419542901 | 0.42904308267437302 | GM12878 | GABPA | 0.70778072957639704 | 0.98618948791219496
+GM12878 | JUND | 0.24836999861214101 | 0.219478921958702 | GM12878 | JUND | 0.68886778987982 | 0.548222700109809
+GM12878 | MAX | 0.39781267976754098 | 0.45739716166974098 | GM12878 | MAX | 0.77745326212463495 | 0.85802704779431105
+-- s002 maxATAC_TOBIAS_MOODS Metadata --
+Protocol | Cell_Number | Publication | Method | Column_Name
+STANDARD | 500 | Buenrostro | maxATAC | STANDARD 500 Buenrostro maxATAC
+FAST | 50K | Corces | maxATAC | FAST 50K Corces maxATAC
+OMNI | 500 | Corces | maxATAC | OMNI 500 Corces maxATAC
+STANDARD | 50K | Corces | maxATAC | STANDARD 50K Corces maxATAC
+OMNI | 50K | Corces | maxATAC | OMNI 50K Corces maxATAC
+STANDARD | 50K | Buenrostro | maxATAC | STANDARD 50K Buenrostro maxATAC
+scATAC | 500 | Granja | maxATAC | scATAC 500 Granja maxATAC
+scATAC | 1k | Granja | maxATAC | scATAC 1k Granja maxATAC
+scATAC | 5k | Granja | maxATAC | scATAC 5k Granja maxATAC
+-- s002 AUPR_maxATAC_TOBIAS_MOODS --
+TF | DHS Unknown ENCODE MOODS | DHS Unknown ENCODE maxATAC | FAST 50K Corces MOODS | FAST 50K Corces maxATAC | OMNI 500 Corces MOODS | OMNI 500 Corces maxATAC | OMNI 50K Corces MOODS | OMNI 50K Corces TOBIAS | OMNI 50K Corces maxATAC | STANDARD 500 Buenrostro MOODS | STANDARD 500 Buenrostro maxATAC
+ARID3A | 3.9115656129062697E-2 | 0.32022113240711902 | 6.3575542626365103E-3 | 0.20537057471739401 | 3.3296772223699402E-2 | 0.32808262240184399 | 3.37070392850123E-2 | 1.81619223083937E-2 | 0.37971307041758501 | 7.5053236825762997E-3 | 0.128104685212696
+ARNT | 3.7620330034565698E-2 | 0.33132180587340698 | 1.39181998871395E-2 | 0.14011014480237299 | 3.2846820152411603E-2 | 0.24157563927646999 | 3.0075813990488101E-2 | 1.3559889725352801E-2 | 0.30897920026771503 | 1.1824884601444799E-2 | 0.14266194211566499
+ATF2 | 2.2072437606686701E-2 | 0.53865684873531305 | 6.7289332568885004E-3 | 0.52668206413142005 | 2.13312906595121E-2 | 0.55634404930936299 | 3.2141605120032501E-2 | 5.2814853301674496E-3 | 0.56000307833237895 | 6.04032945475099E-3 | 0.504100134081789
+ATF3 | 5.5016901926971999E-2 | 0.17354139272535199 | 3.9143621350218497E-2 | 8.0344255604734904E-2 | 4.1904774288847903E-2 | 0.160189309955765 | 3.7805158788142598E-2 | 1.1732875613412099E-2 | 0.20431073054733701 | 2.1101960237211202E-2 | 2.4595601119559399E-2
+ATF7 | 3.1993794943294802E-2 | 0.57029750199433404 | 8.3053826327826197E-3 | 0.30489508375084901 | 3.7094915295550299E-2 | 0.473864296184977 | 4.3502636857850198E-2 | 1.0374867269355201E-2 | 0.58329784848348298 | 5.1955440211571002E-3 | 0.239539774249108
+BHLHE40 | 8.50806662172756E-2 | 0.54399526060482495 | 3.80669260596814E-2 | 0.43160135233433999 | 9.0309590852274801E-2 | 0.56673980372954302 | 0.105701501449633 | 1.66783139174169E-2 | 0.61963675741775004 | 1.4137442034711701E-2 | 0.29035855523404702
+CEBPB | 0.14000693161122901 | 0.28196754579203798 | 4.3190016908621398E-2 | 0.18692558857899899 | 0.114950259897449 | 0.33815935301260802 | 0.116253031341538 | 6.18657703471856E-2 | 0.358743868848309 | 1.9867970688768301E-2 | 9.42848685564113E-2
+CREB1 | 0.110831672140045 | 0.49161834731667697 | 5.7221435532997099E-2 | 0.27000889749050799 | 9.8242595949723996E-2 | 0.41072687861132301 | 9.3123106850668699E-2 | 2.3324814344290901E-2 | 0.50343542065413704 | 3.8301162113365303E-2 | 0.223511926122894
+CREM | 9.4219188736071699E-2 | 0.55220892313618197 | 4.4010494323727098E-2 | 0.35177124080842298 | 8.0225232867694299E-2 | 0.50344124540554003 | 7.8079263279776004E-2 | 1.8443061632249499E-2 | 0.57380168835713097 | 2.67988447285828E-2 | 0.27189510842690601
+-- s002 Prec@5%Rec_maxATAC_TOBIAS_MOODS --
+TF | DHS Unknown ENCODE MOODS | DHS Unknown ENCODE maxATAC | FAST 50K Corces MOODS | FAST 50K Corces maxATAC | OMNI 500 Corces MOODS | OMNI 500 Corces maxATAC | OMNI 50K Corces MOODS | OMNI 50K Corces TOBIAS | OMNI 50K Corces maxATAC | STANDARD 500 Buenrostro MOODS | STANDARD 500 Buenrostro maxATAC
+ARID3A | 0.33278955669905702 | 0.68842491203131095 | 0.34892623472151901 | 0.47861919951023102 | 0.32167429047968199 | 0.70533335033544897 | 0.232573479115775 | 0.49910335096783498 | 0.77529030231904095 | 0.58302690532770596 | 0.56625347534152104
+ARNT | 0.246472473979644 | 0.64349167065096902 | 0.24528838464869701 | 0.38017293143069802 | 0.20920826914377899 | 0.65307783795866503 | 0.18145146856119401 | 0.337276802116246 | 0.62508893015234501 | 0.415568021096267 | 0.47831541540247602
+ATF2 | 8.21505726551605E-2 | 0.87284677451404202 | 0.117329098362129 | 0.84930254736003497 | 6.8796545992401106E-2 | 0.89426562559588396 | 0.29755093605625998 | 0.17631521314207901 | 0.893505868768948 | 0.17678404144307 | 0.863779296010179
+ATF3 | 0.20376682280797301 | 0.44743885138794798 | 0.36394809265398698 | 0.20088089785607699 | 0.16117205702892101 | 0.27811929699214399 | 0.118894734501292 | 0.207413069806207 | 0.36225418869408899 | 0.37389625175867602 | 7.7281459748331505E-2
+ATF7 | 0.75776837450625101 | 0.95664564629248305 | 0.79724421977611803 | 0.78222963372104604 | 0.68261169525818399 | 0.94280847546036906 | 0.64452267931465101 | 0.85378869559576598 | 0.97058920377728997 | 0.91414572361930801 | 0.70683399693654103
+BHLHE40 | 0.79065888711852805 | 0.95648350934895698 | 0.78558346394573797 | 0.92389789863225402 | 0.80951685256517003 | 0.96637354676138598 | 0.70095454598385898 | 0.98880010200456203 | 0.95847204056467905 | 0.87038324814324897 | 0.754541818259713
+CEBPB | 0.62262618690654603 | 0.84336074561403496 | 0.45972269144144101 | 0.66865079365079305 | 0.48935162060162002 | 0.85967597565341902 | 0.585932539682539 | 0.80119331065759603 | 0.89021338067390599 | 0.21491718846629501 | 0.48599198890082301
+CREB1 | 0.64306489143363399 | 0.90499981724257506 | 0.67346043535039102 | 0.87387222267934805 | 0.571140613018015 | 0.90797679001682097 | 0.50409288078729697 | 0.59236098505272305 | 0.90797679001682097 | 0.81436933931302802 | 0.73091700611430499
+CREM | 0.63526334078658198 | 0.93955344159051901 | 0.66783384782813004 | 0.89814061420401003 | 0.53801697761332001 | 0.89077880527127196 | 0.47126334858457097 | 0.70455038269126002 | 0.94482542577034101 | 0.76498257768162004 | 0.82747472279116097
+-- s002 ENCODE DREAM comparisons --
+Method | AUPR | TF
+Factornet | 0.86080000000000001 | CTCF
+Leopard | 0.85 | CTCF
+DeepGRN | 0.89100000000000001 | CTCF
+maxATAC (ATAC) | 0.77177106127193895 | CTCF
+maxATAC (ATAC) | 0.78673687812594395 | CTCF
+maxATAC (ATAC) | 0.70235471626498502 | CTCF
+maxATAC (ATAC) | 0.744347695337785 | CTCF
+maxATAC (ATAC) | 0.71108719373796103 | CTCF
+maxATAC (ATAC) | 0.66881747015843795 | CTCF
+-- s003 Column Names --
+scATAC Performance | 
+Column Names | 
+TF | Transcription factor name
+Cell | Cell type name
+scATAC_AUPRC | AUPR for maxATAC based predictions in scATAC pseudobulk populations  
+Bulk_AUPR | AUPR for maxATAC based predictions in bulk ATAC-seq
+MOTIF_AUPR | AUPR for MOODS based predictions in bulk ATAC-seq
+-- s003 scATAC Performance --
+TF | Cell | scATAC_AUPRC | Bulk_AUPR | MOTIF_AUPR
+SREBF1 | K562 | 0.134043994 | 0.19362981300000001 | 3.8635453E-2
+CTCF | HeLa | 0.74033576400000001 | 0.70235471599999999 | 0.145878695
+FOXK2 | GM12878 | 0.121606985 | 0.16539324499999999 | 1.6491781E-2
+NR2F2 | K562 | 0.37231434800000002 | 0.35354069799999999 | 0.13017210800000001
+MNT | K562 | 0.37962164399999998 | 0.58269613200000003 | 1.6201865999999999E-2
+E4F1 | K562 | 0.28937681399999998 | 0.52410211699999998 | 1.3824074E-2
+ZBTB33 | MCF-7 | 1.4049353000000001E-2 | 3.4187113999999998E-2 | 3.3551400000000003E-4
+MXI1 | K562 | 0.40100701 | 0.36708770299999999 | 9.0782384999999993E-2
+ATF7 | K562 | 0.18852073499999999 | 0.53179836899999999 | 2.0334290000000001E-2
+FOXM1 | GM12878 | 0.31380359200000002 | 0.35772456600000002 | 3.7019468999999999E-2
+SP1 | GM12878 | 0.44206573999999998 | 0.49784428200000003 | 0.199463793
+RFX1 | MCF-7 | 0.49131522500000002 | 0.57636663799999999 | 5.7133899000000002E-2
+FOXM1 | HEK293T | 7.6028520000000002E-2 | 6.9399218999999998E-2 | 2.825784E-3
+ZNF24 | K562 | 0.224761971 | 0.36867850699999999 | 4.2354949999999997E-3
+
+=== 03_deepTFBS deeptfbsfigures.docx ===
+Supplemental Information for
+deepTFBS: Improving within- and cross-species prediction of transcription factor binding using deep multi-task and transfer learning
+Jingjing Zhai1,2, †, Yuzhou Zhang1,†, Chujun Zhang1,2, Xiaotong Yi3, Minggui Song1,2, Chenglong Tang3, Pengjun Ding1,2, Zenglin Li1,2, Chuang Ma1,2,*
+Correspondence should be addressed to: Chuang Ma (chuangma2006@gmail.com; cma@nwafu.edu.cn)
+Supplemental Figure 1
+Supplemental Figure 1. Standardized computational pipeline for processing DAP-Seq and ChIP-Seq data.
+Supplemental Figure 2
+Supplemental Figure 2. Impact of class imbalance on deepTFBS-MT performance. (A) Relationship between model performance (PRAUC) and proportion of positive samples in the test dataset for 359 Arabidopsis TFs. Each point represents one TF, showing lower PRAUC values generally correspond to TFs with fewer positive samples. (B) The PRAUC of deepTFBS-MT across different TF families.
+Supplemental Figure 3
+Supplemental Figure 3. Performance comparison of deepTFBS-MT with existing methods with leave-one-chromosome out strategy. Scatter plots showing the comparison of area under ROC curve (AUC) between deepTFBS-MT and (A) deepSEA, (C) DanQ, and (E) BPNet body. Area under PR curve (PRAUC) comparisons between deepTFBS-MT and (B) deepSEA, (D) DanQ, and (F) BPNet body are also shown. Each point represents one TF, with points above the diagonal indicating superior performance by deepTFBS-MT.
+Supplemental Figure 4
+Supplemental Figure 4. Genomic distribution and characteristics of predicted regulatory variants. (A) Genomic distribution of high-impact variants (top 10% by effect score). The stacked bar chart shows the percentage distribution across different genomic features, including promoter regions, UTRs, exons, introns, and intergenic regions. (B) Relationship between variant effect scores and minor allele frequency (MAF). The plot shows decreasing mean MAF with increasing effect scores (binned by log10 scale), suggesting stronger selective constraints on high-impact variants. The dashed line indicates the genome-wide average MAF. (C) Example of a functional variant affecting PR1 gene (AT2G14610) expression. Top: gene structure showing the location of SNP chr2:6321143 (T/A). Bottom: Box plot showing differential gene expression between T (n=30) and A (n=590) alleles (FDR = 6.92E-4). (D) Differential binding predictions for WRKY transcription factors at the PR1 variant site. Bar plots show binding scores for reference (Ref) and alternate (Alt) alleles across four WRKY family members, demonstrating consistently reduced binding affinity with the alternate allele. (E) The heatmap showing the SNP disrupting the binding motif of the TF ATSPL9.
+Supplemental Figure 5
+Supplemental Figure 5. Relationship between transfer learning improvement and training data size in Arabidopsis and wheat. (A) Correlation analysis between performance improvement and number of binding sites in Arabidopsis. The y-axis shows the PRAUC difference between deepTFBS-TL and deepTFBS-ST, while the x-axis shows the log10-transformed number of binding sites. A weak negative correlation (R = -0.13, P-value = 0.0024) indicates that transfer learning benefits are slightly more pronounced for TFs with fewer binding sites. (B) Similar correlation analysis for wheat TFs, showing a comparable trend (R = -0.15, P-value = 0.1136). The weaker correlation and higher P-value likely reflect the smaller number of TFs available for wheat analysis. In both panels, each point represents one TF, and the blue line indicates the linear regression fit. The negative slopes suggest that transfer learning provides greater benefits when training data is limited, though the relationship is modest.
+Supplemental Figure 6. Performance comparison of deepTFBS-MT with AgroNT and PDLLM. Scatter plots showing the comparison of area under ROC curve (AUC) between deepTFBS-MT and (A) PDLLM, (C) AgroNT. Area under PR curve (PRAUC) comparisons between deepTFBS-MT and (B) PDLLM and (D) AgroNT. Each point represents one TF, with points above the diagonal indicating superior performance by deepTFBS-MT.
+Supplemental Figure 7
+Supplemental Figure 7. Quality assessment of WUS DAP-seq data in Arabidopsis. (A) Correlation matrix showing the Pearson correlation coefficients between input control and two biological replicates (Ath_rep1 and Ath_rep2). (B) Venn diagram showing the overlap of peaks identified in the two biological replicates. A substantial number of peaks (6,926) were shared between replicates, demonstrating consistency in peak calling. (C-D) Meta-profiles showing the distribution of peak frequencies relative to transcription start sites (TSS) and transcription termination sites (TTS) for replicate 1 (C) and replicate 2 (D). Gray shading indicates 95% confidence intervals. (E) Genomic distribution of WUS binding sites across different functional regions for both replicates. The stacked bar charts show similar distribution patterns between replicates, with predominant binding in promoter and distal intergenic regions.
+Supplemental Figure 8
+Supplemental Figure 8. Quality assessment of WUS DAP-seq data in maize. (A) Correlation matrix showing the Pearson correlation coefficients between input control and two biological replicates (Zma_rep1 and Zma_rep2). The high correlation between replicates (r = 0.86) indicates good reproducibility. (B) Venn diagram showing the overlap of peaks identified in the two biological replicates. A substantial number of peaks (4,219) were shared between replicates, demonstrating consistency in peak calling. (C-D) Meta-profiles showing the distribution of peak frequencies relative to transcription start sites (TSS) and transcription termination sites (TTS) for replicate 1 (C) and replicate 2 (D). Gray shading indicates 95% confidence intervals. (E) Genomic distribution of WUS binding sites across different functional regions for both replicates. The stacked bar charts show similar distribution patterns between replicates, with predominant binding in promoter and distal intergenic regions.
+Supplemental Figure 9
+Supplemental Figure 9. Experimental validation of PWM-predicted WUS binding sites using yeast one-hybrid (Y1H) assays.
+Supplemental Figure 10
+Supplemental Figure 10. Semantic similarity analysis of GO terms enriched in conserved WUS targets.
+Supplemental Figure 11. Overview of the deepTFBS web server interface and functionality. (A) The database component allows users to query and retrieve predicted binding sites for 512 Arabidopsis and 110 wheat transcription factors. (B) The predictor interface enables users to input DNA sequences for TFBS prediction. Results are presented through an interactive graphical interface highlighting predicted binding sites.
+
+=== 03_deepTFBS deeptfbstables.xlsx ===
+-- Table S1 --
+Table S1. List of 359 Arabidopsis transcription factors used for training deepTFBS-MT model. |  |  |  |  |  |  |  | 
+TF | PCSD | PlantTFDB | Science | PlantCistromeDB | Plant Communications | Family | Locus | Alias
+AT1G69120 | 1 | 0 | 0 | 0 | 0 | MADS | Chr1:25982294-25986349:- | AP1
+AT3G54340 | 1 | 0 | 0 | 0 | 0 | MADS | Chr3:20119140-20121314:- | AP3
+AT3G59060 | 1 | 1 | 0 | 0 | 0 | bHLH | Chr3:21827905-21830837:- | PIL6
+AT4G36920 | 1 | 0 | 0 | 0 | 0 | AP2-EREBP | Chr4:17400610-17403469:+ | AP2
+AT5G20240 | 1 | 0 | 0 | 0 | 0 | MADS | Chr5:6828904-6831515:+ | PI
+AT5G24470 | 1 | 0 | 0 | 0 | 0 | Pseudo-ARR-B | Chr5:8356204-8358546:- | PRR5
+AT1G04400 | 0 | 1 | 0 | 0 | 0 | / | Chr1:1185512-1188696:- | CRY2
+AT1G24260 | 0 | 1 | 0 | 0 | 0 | MADS | Chr1:8593536-8596123:- | SEP3
+AT1G49950 | 0 | 1 | 0 | 0 | 0 | MYB | Chr1:18494029-18497318:- | TRB1
+AT2G01570 | 0 | 1 | 0 | 0 | 0 | GRAS | Chr2:255247-257568:- | RGA1
+-- Table S2 --
+Table S2. Performance comparison of different methods (PWM, DeepSEA, DanQ, and deepTFBS-MT) using AUC and PRAUC metrics. |  |  |  |  |  |  |  |  |  |  | 
+TF | # of positives in training datasets | # of negatives in training datasets | # of positives in testing datasets | # of negatives in testing datasets | AUC |  |  |  | PRAUC |  | 
+ |  |  |  |  | PWM | deepSEA | DanQ | deepTFBS-MT | PWM | deepSEA | DanQ
+AT1G01060 | 22412 | 273543 | 4090 | 50776 | 0.77053525374211795 | 0.97670826041450398 | 0.97613244162095703 | 0.98512282769943504 | 0.29295165260498301 | 0.81111982554845796 | 0.80704690389314504
+AT1G01720 | 4826 | 291129 | 911 | 53955 | 0.67360944666556999 | 0.81137645602746 | 0.81631727297242596 | 0.83400228531297305 | 3.7456720550661703E-2 | 0.110697258424272 | 0.129019543494099
+AT1G02230 | 8472 | 287483 | 1727 | 53139 | 0.64861847558837504 | 0.85341966164428795 | 0.96463261677949796 | 0.87485008480833304 | 5.1055488023688103E-2 | 0.24346386014826299 | 0.61441655475749402
+AT1G02250 | 5066 | 290889 | 951 | 53915 | 0.92360805111211697 | 0.87669122824775902 | 0.96856730026320803 | 0.89371331962830802 | 0.292138667819969 | 0.193373033234567 | 0.43162873311342098
+AT1G03800 | 4243 | 291712 | 724 | 54142 | 0.886411839360013 | 0.98137555611384897 | 0.98388658910240301 | 0.98543925111192199 | 0.22597995584017799 | 0.60139259926188204 | 0.61061665874225302
+AT1G03840 | 1737 | 294218 | 373 | 54493 | 0.70353997800539003 | 0.62046735077614601 | 0.94273470646228597 | 0.908117745796998 | 0.134524854103962 | 1.15721423461145E-2 | 0.32007867417924102
+AT1G04400 | 3011 | 292944 | 545 | 54321 | 0.49750609230991599 | 0.90052421985583797 | 0.90388673243608497 | 0.91335825822341499 | 1.26568171789212E-2 | 0.14432081218663501 | 0.14623175173685399
+AT1G06180 | 2637 | 293318 | 512 | 54354 | 0.67407189730746597 | 0.89632448925677 | 0.970112541309057 | 0.97413280804425595 | 7.0290873967103096E-2 | 0.218779414912329 | 0.409296443258517
+AT1G06280 | 13410 | 282545 | 2550 | 52316 | 0.80379361691920403 | 0.87424633336781499 | 0.95214857974690803 | 0.89094748878984298 | 0.26722968991128598 | 0.36299377229749502 | 0.611258580552271
+-- Table S3 --
+Table S3. Summary statistics from Fisher’s exact test |  |  |  |  |  |  |  | 
+ | Not in CNS | In CNS | Odds Ratio | P.value | Not in eQTL | In eQTL | Odds Ratio | P.value
+All SNPs | 10451861 | 254939 | / | / | 10425350 | 281450 | / | /
+Top 10% | 1035930 | 34750 | 1.37524461614177 | < 2.2e-16 | 1032522 | 38158 | 1.36890715392194 | < 2.2e-16
+Top 20% | 2071090 | 70270 | 1.3910020702938599 | < 2.2e-16 | 2064777 | 76583 | 1.3738778367496101 | < 2.2e-16
+Top 30% | 3108414 | 103626 | 1.3667436665630499 | < 2.2e-16 | 3098583 | 113457 | 1.35630514368445 | < 2.2e-16
+Top 40% | 4147280 | 135440 | 1.3388902643999701 | < 2.2e-16 | 4135307 | 147413 | 1.32045532247495 | < 2.2e-16
+Top 50% | 5189568 | 163832 | 1.2942278514324199 | < 2.2e-16 | 5175164 | 178236 | 1.2756986429716 | < 2.2e-16
+Top 60% | 6234930 | 189150 | 1.24373022905202 | < 2.2e-16 | 6218520 | 205560 | 1.2244354999062199 | < 2.2e-16
+Top 70% | 7284018 | 210742 | 1.18613831323504 | < 2.2e-16 | 7265399 | 229361 | 1.16935877157839 | < 2.2e-16
+Top 80% | 8336553 | 228887 | 1.12561899386644 | < 2.2e-16 | 8315138 | 250302 | 1.1150229485688801 | < 2.2e-16
+Top 90% | 9392367 | 243753 | 1.06394465761922 | < 2.2e-16 | 9368596 | 267524 | 1.05776725947066 | < 2.2e-16
+-- Table S4 --
+Table S4. Performance evaluation of deepTFBS-TL model across different transcription factors in Arabidopsis. |  |  |  |  |  |  |  | 
+TF | # of positives in training datasets | # of negatives in training datasets-MT | # of negatives in training datasets-Boost | # of positives in testing datasets | # of negatives in testing datasets | deepTFBS-MTL | deepTFBS-ST | deepTFBS-TL
+AT5G51990 | 17139 | 278816 | 17139 | 3259 | 51607 | 0.905492408625726 | 0.91900000000000004 | 0.96899999999999997
+AT3G16280 | 12602 | 283353 | 12602 | 2330 | 52536 | 0.89424398540511696 | 0.88500000000000001 | 0.95799999999999996
+AT5G65410 | 32880 | 263075 | 32880 | 5984 | 48882 | 0.90664791558456603 | 0.91300000000000003 | 0.92600000000000005
+AT4G25470 | 11103 | 284852 | 11103 | 2125 | 52741 | 0.83195247126157401 | 0.87 | 0.94599999999999995
+AT2G28810 | 26177 | 269778 | 26177 | 4706 | 50160 | 0.90016396015634703 | 0.89800000000000002 | 0.91
+AT2G20110 | 23013 | 272942 | 23013 | 4086 | 50780 | 0.88451479898003804 | 0.91500000000000004 | 0.93
+AT1G18330 | 34389 | 261566 | 34389 | 6312 | 48554 | 0.89431951518268304 | 0.92300000000000004 | 0.94899999999999995
+AT4G01250 | 26517 | 269438 | 26517 | 5115 | 49751 | 0.86852504660894703 | 0.871 | 0.92300000000000004
+AT1G77200 | 18565 | 277390 | 18565 | 3532 | 51334 | 0.87912209446083101 | 0.83299999999999996 | 0.93600000000000005
+AT4G14770 | 16697 | 279258 | 16697 | 2972 | 51894 | 0.86612445887051503 | 0.85299999999999998 | 0.91200000000000003
+-- Table S5 --
+Table S5. Cross-species prediction performance of deepTFBS-TL model for 110 wheat transcription factors. |  |  |  |  |  | 
+TF | # of positives in training datasets | # of negatives in training datasets | # of positives in testing datasets | # of negatives in testing datasets | deepTFBS-TL | deepTFBS-ST
+Alfin-4D-1 | 99 | 99 | 38 | 93235 | 5.7454038475829696E-3 | 1.3363782495205E-3
+AP2-B | 99 | 99 | 8 | 93265 | 1.71966549809426E-2 | 4.9163184620132899E-3
+AP2-D | 439141 | 439141 | 82984 | 10289 | 7.3620617712031001E-3 | 1.22443672602955E-3
+AP2-DREB-1A-1 | 394405 | 394405 | 74678 | 18595 | 1.20302571010255E-2 | 5.9523890125137103E-3
+AP2-DREB-1B-1 | 385877 | 385877 | 73312 | 19961 | 0.99995934836725597 | 0.99988525865312905
+AP2-DREB-1D-1 | 392689 | 392689 | 74264 | 19009 | 0.99112052227715597 | 0.98835178523135603
+AP2-DREB-2D-1 | 383070 | 383070 | 72057 | 21216 | 0.99013945778497703 | 0.98741047111705305
+AP2-DREB-5B-3 | 218699 | 218699 | 40803 | 52470 | 0.89597555120755701 | 0.89170847941473497
+AP2-ERF-3A-1 | 105 | 105 | 26 | 93247 | 6.1959697780569799E-3 | 1.2335153132960999E-3
+AP2-ERF-4B-2 | 11549 | 11549 | 2055 | 91218 | 1.05287164481121E-2 | 3.6411616381204501E-3
+-- Table S6 --
+Table S6. Training and inference speed of different deep learning frameworks |  |  |  |  | 
+Models | Training Speed (seq/s) | Inference Speed (seq/s) | GPU Type | Max Batch Size | GPU Mem
+deepTFBS-MT | 1142 | 3819 | NVIDIA GeForce RTX 3090 Ti | 512 | 24G
+deepTFBS-TL | 1116 | 3938 | NVIDIA GeForce RTX 3090 Ti | 512 | 24G
+DeepSEA | 4248 | 11459 | NVIDIA GeForce RTX 3090 Ti | 2048 | 24G
+DanQ | 7404 | 15279 | NVIDIA GeForce RTX 3090 Ti | 2048 | 24G
+BPNet | 7198 | 15028 | NVIDIA GeForce RTX 3090 Ti | 2048 | 24G
+AgroNT | 16 | 42 | NVIDIA GeForce RTX 3090 Ti | 8 | 24G
+PDLLMs | 37 | 133 | NVIDIA GeForce RTX 3090 Ti | 32 | 24G
+-- Table S7 --
+Table S7. Randomly selected deepTFBS-predicted and PWM-predicted targets using yeast one-hybrid assays. |  |  |  |  |  |  |  | 
+PWM-predicted | Forward primer | Reverse primer | Y1H |  |  |  |  | 
+TraesCS1D03G0094300 | ctttgatattggatcggaattcCAAGTACTGTAGGCGAATCCAAGCAGAG | atacagagcacatgcctcgagTGTTGGAGAAGAGGACGACGGCTAC | Negative
+TraesCS1B03G1229100 | ctttgatattggatcggaattcGAGATTCCCGAGGCAGTCTTAGTGC | atacagagcacatgcctcgagAGCTGTATGAGCGGTAACGTCCACG | Positive
+TraesCS2D03G0332400 | ctttgatattggatcggaattcCACCGGTATGACGGAAACTAGGGC | atacagagcacatgcctcgagCTCGTGGGCATGAATGAACACAAGAAG | Negative
+TraesCS2B03G1078000 | ctttgatattggatcggaattcATGTGACATCGGTGTCGCAAAGAATGC | atacagagcacatgcctcgagACACATGCATGGTCGTCAACTGAT | Negative
+TraesCS2A03G0896200 | ctttgatattggatcggaattcGCTCCAAGGTCATGAGGCTATTACAT | atacagagcacatgcctcgagAGTGTATGATGCACTCGCGACAACT | Negative
+TraesCS3A03G0338900 | ctttgatattggatcggaattcGATCCCTCCAAAACTTGATACGGGTG | atacagagcacatgcctcgagAGGGTTGGGGAATTTGGTTGGAGC | Negative
+TraesCS3D03G0395200 | ctttgatattggatcggaattcGAACTACGGTAACATCCATGGAGATG | atacagagcacatgcctcgagAGATCGGGCGGGTTTTGTTTCTTCT | Negative
+TraesCS3A03G1146800 | ctttgatattggatcggaattcTTCCGTTTCCGAGAGGCACGG | atacagagcacatgcctcgagTCAGGGAGCTGAACCCCAACGAG | Negative
+TraesCS4A03G0138800 | ctttgatattggatcggaattcGACCTTAGAATGTCCAGGACTAACTT | atacagagcacatgcctcgagCGATCTATCAGAACAGATCAGGCCA | Positive
+TraesCS5B03G0138600 | ctttgatattggatcggaattcTAGCCGTGTCCACGGTAAAGGACTT | atacagagcacatgcctcgagTTCTGCTTGGTGGCGCTGGAGA | Positive
+-- Table S8 --
+Table S8. Genome-wide WUS binding site predictions and their annotations in Arabidopsis. |  |  |  |  |  |  | 
+Chr | Start | End | Gene ID | Prediction Score | Maize Ortholog Targets | Wheat Ortholog Targets | Gene Description
+1 | 8866 | 9866 | AT1G01020 | 0.74795347452163696 | / | / | Arv1-like protein
+1 | 14140 | 15140 | AT1G01030 | 0.69612409025430699 | / | / | AP2/B3-like transcriptio/l factor family protein
+1 | 67712 | 68712 | AT1G01140 | 0.66032101809978505 | / | / | CBL-interacting serine/threonine-protein ki/se 9
+1 | 74843 | 75843 | AT1G01170 | 0.60188215076923401 | / | / | hypothetical protein
+1 | 74832 | 75832 | AT1G01180 | 0.57776831537485096 | / | / | S-adenosyl-L-methionine-dependent methyltransferase domain-containing protein
+1 | 86064 | 87064 | AT1G01190 | 0.66234578229486896 | / | / | cytochrome P450, family 78, subfamily A, polypeptide 8 | 
+1 | 95819 | 96819 | AT1G01230 | 0.57933790497481796 | / | / | ORMDL family protein
+1 | 108394 | 109394 | AT1G01260 | 0.96630218029022197 | / | / | transcription factor bHLH13
+1 | 135518 | 136518 | AT1G01340 | 0.70627993792295496 | / | / | cyclic nucleotide gated channel 10
+1 | 135531 | 136531 | AT1G01350 | 0.71758189201355005 | / | / | zinc finger CCCH domain-containing protein 1
+-- Table S9 --
+Table S9. Genome-wide WUS binding site predictions and their annotations in maize. |  |  |  |  |  |  | 
+Chr | Start | End | Gene ID | Prediction Score | Arabidopsis Ortholog Targets | Wheat Ortholog Targets | Gene Description
+1 | 95185 | 96185 | Zm00001d027232 | 0.58325540842488399 | / | /
+1 | 223213 | 224213 | Zm00001d027244 | 0.69390719197690498 | / | /
+1 | 223261 | 224261 | Zm00001d027245 | 0.663739027641714 | / | / | Helitron helicase-like domain at N-terminus
+1 | 1611735 | 1612735 | Zm00001d027281 | 0.53657386893755799 | / | / | Belongs to the expansin family
+1 | 1811313 | 1812313 | Zm00001d027285 | 0.89798763990402197 | AT1G12110 | TraesCS1A03G0556700;TraesCS1B03G0649800
+1 | 2017733 | 2018733 | Zm00001d027292 | 0.69561985656619096 | / | / | Belongs to the GRAS family
+1 | 2034960 | 2035960 | Zm00001d027293 | 0.55869414899498204 | / | / | Signal recognition particle, alpha subunit, N-terminal
+1 | 2167166 | 2168166 | Zm00001d027299 | 0.97495740652084395 | / | / | Transcription mediator complex subunit Med12
+1 | 2523836 | 2524836 | Zm00001d027307 | 0.53104715570807504 | / | / | -
+1 | 2782532 | 2783532 | Zm00001d027313 | 0.87504109442234002 | / | /
+-- Table S10 --
+Table S10. Genome-wide WUS binding site predictions and their annotations in wheat. |  |  |  |  |  |  | 
+Chr | Start | End | Gene ID | Prediction Score | AthOrthologTargets | ZmaOrthologTargets | Description
+Chr1A | 67438 | 68438 | TraesCS1A03G0000400 | 0.99184106588363696 | / | / | 
+Chr1A | 93305 | 94305 | TraesCS1A03G0000600 | 0.99929000735282902 | / | / | 
+Chr1A | 101793 | 102793 | TraesCS1A03G0000800 | 0.98210501670837402 | / | / | 
+Chr1A | 173969 | 174969 | TraesCS1A03G0001300 | 0.99580078721046394 | / | / | 
+Chr1A | 232417 | 233417 | TraesCS1A03G0001500 | 0.89139682948589305 | / | / | 
+Chr1A | 272536 | 273536 | TraesCS1A03G0001800 | 0.95865342020988498 | / | / | 
+Chr1A | 400454 | 401454 | TraesCS1A03G0003200 | 0.99640833139419605 | / | / | 
+Chr1A | 1142225 | 1143225 | TraesCS1A03G0004000 | 0.78012833520770097 | / | / | 
+Chr1A | 1161612 | 1162612 | TraesCS1A03G0004200 | 0.92256768345832796 | / | / | Peroxisomal membrane protein PEX14
+Chr1A | 1167600 | 1168600 | TraesCS1A03G0004400 | 0.64388439431786504 | / | / | 
+-- Table S11 --
+Table S11. Hyperparameters used in deepTFBS framework |  | 
+Component | Hyperparameter | Value
+Input Layer | Sequence length | 1000 bp
+ | Number of channels | 4 (one-hot encoding)
+First Convolutional Layer | Filters | 512
+ | Kernel size | 8
+ | Stride | 1
+ | Kernel initializer | glorot_normal
+ | Activation | ReLU (after batch normalization)
+Residual Block | Number of filters (identity block) | 256 (1st), 128 (2nd), 256 (3rd), 512 (4th)
+ | Kernel sizes | 1, 3, 1, 3
+ | Activation function | ReLU
+
+=== 04_HAMPLE hamplesupplementary_data.xlsx ===
+-- Table S1 --
+Training sample number |  |  |  |  |  |  |  |  | 
+ | GM12878 | H1 | HeLa-S3 | HpeG2 | K562 |  |  |  | 
+EZH2 | 1148 | 11314 | 1828 | 3609 | 1142 |  |  |  | 
+GABPA | 8369 | 5616 | 4532 | 4922 | 9896 |  |  |  | 
+JUND | 4561 | 14656 | 20464 | 24925 | 28308 |  |  |  | 
+MAX | 8163 | 3568 | 8359 | 8727 | 22405 |  |  |  | 
+NRF1 | 3073 | 2928 | 1528 | 9890 | 13131 |  |  |  | 
+ | RFX5 | 3496 | 1313 | 14627 | 4398 | 1579 |  |  |  | 
+ | TAF1 | 10483 | 17126 | 11392 | 10367 | 12276 |  |  |  | 
+ | Validation sample number |  |  |  |  |  |  |  |  | 
+ |  | GM12878 | H1 | HeLa-S3 | HpeG2 | K562 |  |  |  | 
+ | EZH2 | 383 | 3771 | 609 | 1203 | 381 |  |  |  | 
+ | GABPA | 2790 | 1872 | 1511 | 1641 | 3299 |  |  |  | 
+ | JUND | 1520 | 4885 | 6821 | 8308 | 9436 |  |  |  | 
+ | MAX | 2721 | 1189 | 2786 | 2909 | 7468 |  |  |  | 
+ | NRF1 | 1024 | 976 | 509 | 3297 | 4377 |  |  |  | 
+ | RFX5 | 1165 | 438 | 4876 | 1466 | 526 |  |  |  | 
+ | TAF1 | 3494 | 5709 | 3797 | 3456 | 4092 |  |  |  | 
+ | Testing sample number |  |  |  |  |  |  |  |  | 
+ | GM12878 | H1 | HeLa-S3 | HpeG2 | K562
+EZH2 | 383 | 3771 | 609 | 1203 | 381
+GABPA | 2790 | 1872 | 1511 | 1641 | 3299
+JUND | 1520 | 4885 | 6821 | 8308 | 9436
+MAX | 2721 | 1189 | 2786 | 2909 | 7468
+NRF1 | 1024 | 976 | 509 | 3297 | 4377
+RFX5 | 1165 | 438 | 4876 | 1466 | 526
+TAF1 | 3494 | 5709 | 3797 | 3456 | 4092

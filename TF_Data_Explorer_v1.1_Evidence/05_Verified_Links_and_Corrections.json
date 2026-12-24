@@ -1,0 +1,81 @@
+{
+  "confirmed_broken_404": [
+    {
+      "url": "https://github.com/Zhihan1996/DNABERT-2",
+      "replacement": "https://github.com/MAGICS-LAB/DNABERT_2",
+      "http_status": 404,
+      "replacement_status": 200
+    },
+    {
+      "url": "https://github.com/Zhihan1996/DNABERT-2/tree/main/benchmark",
+      "replacement": "https://github.com/MAGICS-LAB/DNABERT_2",
+      "http_status": 404,
+      "replacement_status": 200
+    },
+    {
+      "url": "https://github.com/hoffmangroup/virtual-chipseq",
+      "replacement": "https://www.hoffmanlab.org/proj/virchip/ + https://zenodo.org/records/1066928",
+      "http_status": 404,
+      "replacement_status": 200
+    },
+    {
+      "url": "https://bitbucket.org/hoffmanlab/virchip",
+      "replacement": "https://www.hoffmanlab.org/proj/virchip/ + https://zenodo.org/records/1066928",
+      "http_status": 404,
+      "replacement_status": 200
+    }
+  ],
+  "scientific_metadata_corrections": [
+    {
+      "record": "papers#1 (BPNet)",
+      "field": "doi / journal / pmid / url",
+      "old": "10.1038/s41592-021-01252-x / Nature Methods / 34363072 (Enformer)",
+      "new": "10.1038/s41588-021-00782-6 / Nature Genetics / 33603233",
+      "source": "BP-net.pdf, References.bib, CrossRef, NCBI esearch"
+    },
+    {
+      "record": "models#2 (Virtual ChIP-seq)",
+      "field": "model_type / input_type / tokenization",
+      "old": "Hybrid (CNN + transcriptome features) / RNA-seq only",
+      "new": "MLP / 5 multi-omic feature groups (RNA-seq, ChIP-seq, DNase/ATAC, PhastCons, JASPAR motifs)",
+      "source": "VIRTUAL-ChIP-seq.pdf p.5,14,16"
+    },
+    {
+      "record": "datasets#1 (BPNet)",
+      "field": "accession / download_url",
+      "old": "GSE114071",
+      "new": "GSE137193 (and Zenodo 3371215)",
+      "source": "BP-net.pdf p.16 Data availability"
+    }
+  ],
+  "bot_blocked_or_redirected": [
+    {
+      "url": "https://doi.org/10.1093/bioinformatics/btab083",
+      "status": "403 Cloudflare bot-block (valid DOI)"
+    },
+    {
+      "url": "https://doi.org/10.1093/bib/bbae195",
+      "status": "403 Cloudflare bot-block (valid DOI)"
+    },
+    {
+      "url": "https://doi.org/10.1093/bib/bbag182",
+      "status": "403 Cloudflare bot-block (valid DOI)"
+    },
+    {
+      "url": "https://www.encodeproject.org/",
+      "status": "405 curl method restriction (valid portal)"
+    },
+    {
+      "url": "https://zenodo.org/records/10215073",
+      "status": "403 HTML / accessible via Zenodo API"
+    },
+    {
+      "url": "https://zenodo.org/records/14272818",
+      "status": "403 HTML / valid DOI from transBIND.pdf"
+    },
+    {
+      "url": "https://www.ncbi.nlm.nih.gov/assembly/GCF_000001405.26/",
+      "status": "200 redirect -> https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_000001405.26/"
+    }
+  ]
+}

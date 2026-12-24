@@ -1,0 +1,587 @@
+[
+  {
+    "model_id": "bpnet",
+    "variant_name": "BPNet (standard 9-dilated-layer ChIP-nexus)",
+    "architecture_family": "CNN",
+    "inherited_backbone": {
+      "value": "NA",
+      "status": "NA"
+    },
+    "cnn_specs": {
+      "total_conv_layers": {
+        "value": 10,
+        "status": "Derived",
+        "derivation": "1 initial conv layer + 9 dilated conv layers = 10 conv layers in backbone (plus task-specific output conv/linear heads)",
+        "source": "BP-net.pdf p.2, p.14"
+      },
+      "initial_conv_layers": {
+        "value": 1,
+        "status": "Reported",
+        "source": "BP-net.pdf p.14"
+      },
+      "dilated_conv_layers": {
+        "value": 9,
+        "status": "Reported",
+        "source": "BP-net.pdf p.2, p.14"
+      },
+      "filters_channels": {
+        "value": 64,
+        "status": "Reported",
+        "source": "BP-net.pdf p.14"
+      },
+      "kernel_sizes": {
+        "value": "25 bp (first layer); 3 bp (9 dilated layers)",
+        "status": "Reported",
+        "source": "BP-net.pdf p.14"
+      },
+      "dilation_rates": {
+        "value": "Exponential: 2^1 to 2^9 (2, 4, 8, ..., 512)",
+        "status": "Reported",
+        "source": "BP-net.pdf p.2, p.14"
+      },
+      "residual_connections": {
+        "value": true,
+        "status": "Reported",
+        "source": "BP-net.pdf p.2, p.14"
+      },
+      "pooling_layers": {
+        "value": "None (fully convolutional)",
+        "status": "Reported",
+        "source": "bp net supplementary.pdf p.18-19"
+      },
+      "receptive_field": {
+        "value": "\u00b11,034 bp (2,069 bp total)",
+        "status": "Reported",
+        "source": "BP-net.pdf p.3 Fig.1g, p.14"
+      },
+      "output_heads": {
+        "value": "Multi-task per-TF: 1) strand-specific profile shape (deconv/conv), 2) scalar total log counts (global avg pool + dense)",
+        "status": "Reported",
+        "source": "BP-net.pdf p.14-15"
+      }
+    },
+    "transformer_specs": {
+      "status": "NA"
+    },
+    "mlp_specs": {
+      "status": "NA"
+    },
+    "general_specs": {
+      "input_sequence_length": {
+        "value": "1,000 bp",
+        "status": "Reported",
+        "source": "BP-net.pdf p.2, p.14"
+      },
+      "parameter_count": {
+        "value": "NR",
+        "status": "NR",
+        "source": "BP-net.pdf (not explicitly reported as a single total)"
+      },
+      "activation": {
+        "value": "ReLU",
+        "status": "Reported",
+        "source": "BP-net.pdf p.14"
+      },
+      "loss_function": {
+        "value": "Multinomial negative log-likelihood (profile) + MSE (total log counts, weighted by lambda)",
+        "status": "Reported",
+        "source": "BP-net.pdf p.2, p.14-15"
+      },
+      "optimizer": {
+        "value": "Adam (lr=0.004, early stopping patience=5)",
+        "status": "Reported",
+        "source": "BP-net.pdf p.15"
+      },
+      "interpretability": {
+        "value": "DeepLIFT + TF-MoDISco",
+        "status": "Reported",
+        "source": "BP-net.pdf p.15"
+      }
+    }
+  },
+  {
+    "model_id": "virtual_chipseq",
+    "variant_name": "Virtual ChIP-seq (per-factor optimized MLP)",
+    "architecture_family": "MLP",
+    "inherited_backbone": {
+      "value": "NA",
+      "status": "NA"
+    },
+    "cnn_specs": {
+      "status": "NA"
+    },
+    "transformer_specs": {
+      "status": "NA"
+    },
+    "mlp_specs": {
+      "hidden_layers_tested": {
+        "value": [
+          2,
+          5,
+          10,
+          50
+        ],
+        "status": "Reported",
+        "source": "VIRTUAL-ChIP-seq.pdf p.16"
+      },
+      "hidden_layers_selected": {
+        "value": "Variable per chromatin factor (among 63 factors: 23 used 10 layers, 23 used 5 layers, 17 used 2 layers; C2H2 zinc fingers ranged 2\u201310)",
+        "status": "Variable",
+        "source": "VIRTUAL-ChIP-seq.pdf p.16"
+      },
+      "hidden_units_per_layer": {
+        "value": "Variable (100 units optimal for 57/63 chromatin factors)",
+        "status": "Variable",
+        "source": "VIRTUAL-ChIP-seq.pdf p.16"
+      },
+      "activation_functions": {
+        "value": "Variable: rectifier (ReLU) or tanh optimal per factor (sigmoid also tested)",
+        "status": "Variable",
+        "source": "VIRTUAL-ChIP-seq.pdf p.16-17"
+      },
+      "input_feature_groups": {
+        "value": "5 feature groups: RNA-seq expression score, existing ChIP-seq binding evidence, chromatin accessibility (DNase-seq/ATAC-seq), PhastCons conservation, JASPAR motif scores (up to 7 motifs)",
+        "status": "Reported",
+        "source": "VIRTUAL-ChIP-seq.pdf p.5, p.14"
+      }
+    },
+    "general_specs": {
+      "input_sequence_length": {
+        "value": "200-bp genomic bins (50-bp sliding window)",
+        "status": "Reported",
+        "source": "VIRTUAL-ChIP-seq.pdf p.14-16"
+      },
+      "parameter_count": {
+        "value": "Variable (depends on per-TF layer count 2\u201310 and motif count <=7)",
+        "status": "Variable",
+        "source": "VIRTUAL-ChIP-seq.pdf p.16"
+      },
+      "optimizer": {
+        "value": "Adam (Adaptive Moment SGD, minibatch=200, L2 penalty=1e-4 for zinc fingers)",
+        "status": "Reported",
+        "source": "VIRTUAL-ChIP-seq.pdf p.16"
+      },
+      "hyperparameter_selection": {
+        "value": "4-fold cross-validation across chromosomes 5, 10, 15, 20 maximizing mean MCC",
+        "status": "Reported",
+        "source": "VIRTUAL-ChIP-seq.pdf p.16"
+      }
+    }
+  },
+  {
+    "model_id": "dnabert",
+    "variant_name": "DNABERT (3-mer, 4-mer, 5-mer, 6-mer)",
+    "architecture_family": "Transformer",
+    "inherited_backbone": {
+      "value": "NA (pretrained from scratch on GRCh38)",
+      "status": "NA"
+    },
+    "cnn_specs": {
+      "status": "NA"
+    },
+    "transformer_specs": {
+      "transformer_blocks": {
+        "value": 12,
+        "status": "Reported",
+        "source": "HF DNA_bert_6 config.json (num_hidden_layers=12)"
+      },
+      "encoder_decoder": {
+        "value": "Encoder-only (BertForMaskedLM)",
+        "status": "Reported",
+        "source": "HF DNA_bert_6 config.json"
+      },
+      "attention_heads": {
+        "value": 12,
+        "status": "Reported",
+        "source": "HF DNA_bert_6 config.json (num_attention_heads=12)"
+      },
+      "hidden_dim": {
+        "value": 768,
+        "status": "Reported",
+        "source": "HF DNA_bert_6 config.json (hidden_size=768)"
+      },
+      "feed_forward_dim": {
+        "value": 3072,
+        "status": "Reported",
+        "source": "HF DNA_bert_6 config.json (intermediate_size=3072)"
+      },
+      "attention_mechanism": {
+        "value": "Standard multi-head self-attention",
+        "status": "Reported",
+        "source": "HF DNA_bert_6 config.json"
+      },
+      "positional_encoding": {
+        "value": "Learned absolute positional embeddings (max_position_embeddings=512)",
+        "status": "Reported",
+        "source": "HF DNA_bert_6 config.json"
+      },
+      "tokenization": {
+        "value": "Overlapping k-mer (k in {3, 4, 5, 6})",
+        "status": "Reported",
+        "source": "jerryji1993/DNABERT README"
+      },
+      "vocab_size": {
+        "value": "4,101 (for 6-mer; 4^k + 5 special tokens for k=3,4,5,6)",
+        "status": "Reported",
+        "source": "HF DNA_bert_6 config.json"
+      },
+      "max_context_length": {
+        "value": "512 tokens",
+        "status": "Reported",
+        "source": "HF DNA_bert_6 config.json"
+      }
+    },
+    "mlp_specs": {
+      "status": "NA"
+    },
+    "general_specs": {
+      "parameter_count": {
+        "value": "86M (3-mer/4-mer), 87M (5-mer), 89M (6-mer) in GUE benchmark",
+        "status": "Reported",
+        "source": "dnabert2.pdf Table 3 p.8"
+      },
+      "loss_function": {
+        "value": "Masked Language Modeling (pretraining); Cross-Entropy (classification)",
+        "status": "Reported",
+        "source": "dnabert2.pdf & HF config"
+      }
+    }
+  },
+  {
+    "model_id": "dnabert2",
+    "variant_name": "DNABERT-2 (117M)",
+    "architecture_family": "Transformer",
+    "inherited_backbone": {
+      "value": "NA (pretrained from scratch on multi-species genomes)",
+      "status": "NA"
+    },
+    "cnn_specs": {
+      "status": "NA"
+    },
+    "transformer_specs": {
+      "transformer_blocks": {
+        "value": 12,
+        "status": "Reported",
+        "source": "HF DNABERT-2-117M config.json (num_hidden_layers=12)"
+      },
+      "encoder_decoder": {
+        "value": "Encoder-only (BERT-based)",
+        "status": "Reported",
+        "source": "dnabert2.pdf p.2, HF config.json"
+      },
+      "attention_heads": {
+        "value": 12,
+        "status": "Reported",
+        "source": "HF DNABERT-2-117M config.json (num_attention_heads=12)"
+      },
+      "hidden_dim": {
+        "value": 768,
+        "status": "Reported",
+        "source": "HF DNABERT-2-117M config.json (hidden_size=768)"
+      },
+      "feed_forward_dim": {
+        "value": 3072,
+        "status": "Reported",
+        "source": "HF DNABERT-2-117M config.json (intermediate_size=3072)"
+      },
+      "attention_mechanism": {
+        "value": "FlashAttention / unpadded multi-head self-attention + GEGLU",
+        "status": "Reported",
+        "source": "dnabert2.pdf p.2,4-5"
+      },
+      "positional_encoding": {
+        "value": "ALiBi (Attention with Linear Biases; alibi_starting_size=512)",
+        "status": "Reported",
+        "source": "dnabert2.pdf p.2,5 & HF config.json"
+      },
+      "tokenization": {
+        "value": "Byte Pair Encoding (BPE)",
+        "status": "Reported",
+        "source": "dnabert2.pdf p.1,4"
+      },
+      "vocab_size": {
+        "value": 4096,
+        "status": "Reported",
+        "source": "dnabert2.pdf p.4 & HF config.json"
+      },
+      "max_context_length": {
+        "value": "Arbitrary / variable via ALiBi (tested 70\u201310,000 bp)",
+        "status": "Variable",
+        "source": "dnabert2.pdf p.2,7"
+      }
+    },
+    "mlp_specs": {
+      "status": "NA"
+    },
+    "general_specs": {
+      "parameter_count": {
+        "value": "117M",
+        "status": "Reported",
+        "source": "dnabert2.pdf Table 3 p.8"
+      },
+      "training_tokens": {
+        "value": "262B (263B with GUE in-domain MLM)",
+        "status": "Reported",
+        "source": "dnabert2.pdf Table 3 p.8"
+      }
+    }
+  },
+  {
+    "model_id": "bert_tfbs",
+    "variant_name": "BERT-TFBS (DNABERT-2 + CNN + CBAM + Output)",
+    "architecture_family": "Hybrid",
+    "inherited_backbone": {
+      "value": "DNABERT-2 (12 encoder layers, 768 hidden, 12 heads, 117M params)",
+      "status": "Reported",
+      "source": "BERT-TFBS PDF p.3, NyxBind PDF p.5"
+    },
+    "cnn_specs": {
+      "newly_added_conv_blocks": {
+        "value": "Beginning Conv1 + 3 parallel 2-layer Conv sub-blocks (6 conv layers) + CBAM convs (Conv4_1, Conv4_2, Conv5) + Output Conv6",
+        "status": "Reported",
+        "source": "BERT-TFBS PDF p.3-4"
+      },
+      "filters_channels": {
+        "value": "conv1: 60; parallel conv2_1/2/3: 60->30->60 (concat 180); conv3/residual_BN/conv4: 180",
+        "status": "Reported",
+        "source": "ZX1998-12/BERT-TFBS script/model.py"
+      },
+      "kernel_sizes": {
+        "value": "3 (all Conv1d layers; dilations 1, 2, 4 in conv2_1, conv2_2, conv2_3)",
+        "status": "Reported",
+        "source": "ZX1998-12/BERT-TFBS script/model.py"
+      },
+      "attention_module": {
+        "value": "CBAM (ChannelGate: gate_channels=180, reduction_ratio=12, avg+max pool -> SpatialGate)",
+        "status": "Reported",
+        "source": "ZX1998-12/BERT-TFBS script/model.py & CBAM.py"
+      }
+    },
+    "transformer_specs": {
+      "note": "Inherited from DNABERT-2 backbone (12 layers, 768 hidden, 12 heads, BPE vocab 4096, ALiBi); 0 newly added Transformer blocks.",
+      "transformer_blocks": {
+        "value": "12 (inherited backbone)",
+        "status": "Reported",
+        "source": "BERT-TFBS PDF p.3"
+      }
+    },
+    "mlp_specs": {
+      "status": "NA (output dense/classifier head only; BERT-TFBS-v1 ablation replaces CNN+CBAM with MLP)"
+    },
+    "general_specs": {
+      "input_sequence_length": {
+        "value": "101 bp",
+        "status": "Reported",
+        "source": "BERT-TFBS PDF p.7"
+      },
+      "parameter_count": {
+        "value": "Backbone: 117M (DNABERT-2-117M); Downstream CNN+CBAM+Linear head trainable params: NR (Linear(180*768, 180) -> Linear(180, 2))",
+        "status": "Reported/NR",
+        "source": "ZX1998-12/BERT-TFBS script/model.py"
+      },
+      "optimizer": {
+        "value": "AdamW (lr=1.5e-5, batch_size=32, epochs=15, weight_decay=0.01)",
+        "status": "Reported",
+        "source": "NyxBind PDF p.5 citing BERT-TFBS"
+      }
+    }
+  },
+  {
+    "model_id": "tfbs_finder",
+    "variant_name": "TFBS-Finder (DNABERT k=5 + CNN + MCBAM + MSCA + Output)",
+    "architecture_family": "Hybrid",
+    "inherited_backbone": {
+      "value": "DNABERT (k=5 optimal, 12 encoder layers, 768 hidden, 12 heads, ~87M params)",
+      "status": "Reported",
+      "source": "TFBS-Finder PDF p.3 & SciRep 2026 Table 1"
+    },
+    "cnn_specs": {
+      "newly_added_modules": {
+        "value": "Conv1 + CNN block + MCBAM (Modified CBAM: Spatial attention before Channel attention) + MSCA (Multi-Scale Convolutions with Attention + point-wise Conv5) + Output module",
+        "status": "Reported",
+        "source": "TFBS-Finder PDF p.2-4"
+      },
+      "filters_channels": {
+        "value": "conv1: 60; MSCA: 60; conv3: 90; conv4/conv5: 180",
+        "status": "Reported",
+        "source": "NimishaGhosh/TFBS-Finder script/model.py"
+      },
+      "kernel_sizes": {
+        "value": "conv1/3/4/5: 3; MSCA depthwise kernels: [3, 5, 7] (d=1,2,2) + 1x1 pointwise; MaxPool/AvgPool k=3 s=2",
+        "status": "Reported",
+        "source": "NimishaGhosh/TFBS-Finder script/model.py & MSCA.py"
+      },
+      "attention_module": {
+        "value": "MCBAM (SpatialGate before ChannelGate: gate_channels=60, reduction_ratio=12) + MSCA",
+        "status": "Reported",
+        "source": "NimishaGhosh/TFBS-Finder script/model.py & MCBAM.py"
+      }
+    },
+    "transformer_specs": {
+      "note": "Inherited from DNABERT (5-mer) backbone (12 layers, 768 hidden, 12 heads); 0 newly added Transformer blocks.",
+      "transformer_blocks": {
+        "value": "12 (inherited backbone)",
+        "status": "Reported",
+        "source": "TFBS-Finder PDF p.3"
+      }
+    },
+    "mlp_specs": {
+      "status": "NA"
+    },
+    "general_specs": {
+      "input_sequence_length": {
+        "value": "101 bp",
+        "status": "Reported",
+        "source": "TFBS-Finder PDF p.1-2"
+      },
+      "parameter_count": {
+        "value": "Backbone: ~87M (DNABERT 5-mer); Downstream CNN+MCBAM+MSCA+Linear head params: NR (Linear(180*383, 180) -> Linear(180, 2))",
+        "status": "Reported/NR",
+        "source": "NimishaGhosh/TFBS-Finder script/model.py"
+      },
+      "ablation_variants": {
+        "value": "5 variants tested (V1: DNABERT+Output; V2: +CNN; V3: +CNN+MSCA; V4: +CNN+MCBAM; V5: +CNN+CBAM+MSCA)",
+        "status": "Reported",
+        "source": "SciRep 2026 Table 2 p.3"
+      }
+    }
+  },
+  {
+    "model_id": "transbind",
+    "variant_name": "TransBind (ProtT5-XL-UniRef50 + 3 Inception V2 blocks + 2 Dense layers)",
+    "architecture_family": "Hybrid",
+    "inherited_backbone": {
+      "value": "ProtT5-XL-UniRef50 (1024-d per-residue embeddings; frozen feature extractor)",
+      "status": "Reported",
+      "source": "transBIND.pdf p.3,10-11"
+    },
+    "cnn_specs": {
+      "newly_added_modules": {
+        "value": "3 stacked Inception V2 blocks (selected over 0/2/4 in Table 7; each block has 6 conv layers + 2 pooling layers = 18 conv + 6 pooling layers)",
+        "status": "Derived",
+        "derivation": "3 blocks x (6 conv + 2 pooling) = 18 conv + 6 pooling layers",
+        "source": "transBIND.pdf p.4,5,11"
+      },
+      "pooling_layers": {
+        "value": "6 (2 per Inception V2 block)",
+        "status": "Derived",
+        "source": "transBIND.pdf p.4"
+      }
+    },
+    "transformer_specs": {
+      "note": "Inherited frozen ProtT5-XL-UniRef50 encoder (1024-d embeddings); 0 newly added Transformer blocks.",
+      "hidden_dim": {
+        "value": "1024 (ProtT5-XL-UniRef50 embedding dim)",
+        "status": "Reported",
+        "source": "transBIND.pdf p.3"
+      }
+    },
+    "mlp_specs": {
+      "hidden_layers": {
+        "value": 2,
+        "status": "Reported",
+        "source": "transBIND.pdf p.11"
+      },
+      "hidden_units": {
+        "value": [
+          128,
+          32
+        ],
+        "status": "Reported",
+        "source": "transBIND.pdf p.11"
+      },
+      "activation": {
+        "value": "ReLU + Dropout (0.2)",
+        "status": "Reported",
+        "source": "transBIND.pdf p.11"
+      }
+    },
+    "general_specs": {
+      "input_sequence_length": {
+        "value": "Variable protein sequence length",
+        "status": "Variable",
+        "source": "transBIND.pdf p.11"
+      },
+      "parameter_count": {
+        "value": "NR (downstream head params NR; ProtT5-XL-UniRef50 frozen)",
+        "status": "NR",
+        "source": "transBIND.pdf"
+      },
+      "loss_function": {
+        "value": "Class-frequency inverse weighted binary cross-entropy",
+        "status": "Reported",
+        "source": "transBIND.pdf p.11 Algorithm 1"
+      }
+    }
+  },
+  {
+    "model_id": "nyxbind",
+    "variant_name": "NyxBind (DNABERT-2 + SMNRL Contrastive Pretraining; FT & LoRA)",
+    "architecture_family": "Transformer",
+    "inherited_backbone": {
+      "value": "DNABERT-2 (12 encoder layers, 768 hidden, 12 heads, 117M params, BPE vocab 4096, ALiBi)",
+      "status": "Reported",
+      "source": "NyxBind.pdf p.4-5"
+    },
+    "cnn_specs": {
+      "status": "NA (BERT-TFBS_N ablation swaps NyxBind into BERT-TFBS CNN+CBAM)"
+    },
+    "transformer_specs": {
+      "transformer_blocks": {
+        "value": 12,
+        "status": "Reported",
+        "source": "NyxBind.pdf p.4-5 (DNABERT-2 backbone)"
+      },
+      "attention_heads": {
+        "value": 12,
+        "status": "Reported",
+        "source": "NyxBind.pdf p.4-5"
+      },
+      "hidden_dim": {
+        "value": 768,
+        "status": "Reported",
+        "source": "NyxBind.pdf p.4-5"
+      },
+      "feed_forward_dim": {
+        "value": 3072,
+        "status": "Reported",
+        "source": "HF DNABERT-2-117M config.json"
+      },
+      "attention_mechanism": {
+        "value": "FlashAttention + ALiBi (motif-focused after SMNRL)",
+        "status": "Reported",
+        "source": "NyxBind.pdf p.6-7 Fig.2"
+      },
+      "tokenization": {
+        "value": "BPE (vocab_size=4096)",
+        "status": "Reported",
+        "source": "NyxBind.pdf p.4-5"
+      }
+    },
+    "mlp_specs": {
+      "status": "NA"
+    },
+    "general_specs": {
+      "input_sequence_length": {
+        "value": "101-bp ChIP-seq windows (variable via ALiBi)",
+        "status": "Variable",
+        "source": "NyxBind.pdf p.4-5"
+      },
+      "parameter_count": {
+        "value": "117M total; LoRA updates ~0.14% of parameters",
+        "status": "Reported",
+        "source": "NyxBind.pdf p.7"
+      },
+      "learning_paradigm": {
+        "value": "Stage 1: DNABERT-2 MLM; Stage 2: SMNRL contrastive learning (690 ENCODE datasets, 160 TFs); Stage 3: Full FT or LoRA",
+        "status": "Reported",
+        "source": "NyxBind.pdf p.4-5"
+      },
+      "optimizer": {
+        "value": "AdamW (lr=3e-5, batch_size=32, epochs=5, weight_decay=0.01)",
+        "status": "Reported",
+        "source": "NyxBind.pdf p.5"
+      }
+    }
+  }
+]

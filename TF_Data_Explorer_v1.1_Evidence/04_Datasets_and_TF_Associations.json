@@ -1,0 +1,174 @@
+{
+  "datasets": [
+    {
+      "dataset_id": "bpnet_chipnexus",
+      "name": "BPNet ChIP-nexus mESC (Oct4/Sox2/Nanog/Klf4)",
+      "accession": "GSE137193",
+      "source": "GEO / Zenodo",
+      "organism": "Mus musculus",
+      "assembly": "mm10 (NR in abstract; verify)",
+      "modality": "ChIP-nexus",
+      "size": "147,974 peak regions",
+      "purpose": "training_and_evaluation",
+      "download_url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE137193",
+      "model_ids": [
+        "bpnet"
+      ],
+      "note": "Replaces v1.0.0 GSE114071 mismatch; Zenodo data archive: https://doi.org/10.5281/zenodo.3371215"
+    },
+    {
+      "dataset_id": "virchip_encode",
+      "name": "ENCODE & CistromeDB ChIP-seq + RNA-seq + DNase-seq Compendium",
+      "accession": "Zenodo:823297",
+      "source": "ENCODE / CistromeDB / Zenodo",
+      "organism": "Homo sapiens",
+      "assembly": "GRCh38",
+      "modality": "ChIP-seq + RNA-seq + DNase-seq",
+      "size": "63 chromatin factors; 33 Roadmap validation tissues",
+      "purpose": "training_and_validation",
+      "download_url": "https://zenodo.org/records/823297",
+      "model_ids": [
+        "virtual_chipseq"
+      ]
+    },
+    {
+      "dataset_id": "dnabert_grch38",
+      "name": "Human Reference Genome GRCh38 (DNABERT pre-training)",
+      "accession": "GCA_000001405.15",
+      "source": "NCBI / UCSC",
+      "organism": "Homo sapiens",
+      "assembly": "GRCh38",
+      "modality": "Reference genome",
+      "size": "Human genome",
+      "purpose": "pretraining",
+      "download_url": "https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_000001405.26/",
+      "model_ids": [
+        "dnabert"
+      ]
+    },
+    {
+      "dataset_id": "dnabert2_multispecies",
+      "name": "Multi-species Genome Corpus (DNABERT-2 pre-training)",
+      "accession": null,
+      "source": "NCBI / Ensembl",
+      "organism": "Multi-species",
+      "assembly": "Multi-species",
+      "modality": "Reference genome",
+      "size": "262B tokens across multi-species genomes",
+      "purpose": "pretraining",
+      "download_url": "https://github.com/MAGICS-LAB/DNABERT_2",
+      "model_ids": [
+        "dnabert2"
+      ]
+    },
+    {
+      "dataset_id": "dnabert2_gue",
+      "name": "Genome Understanding Evaluation (GUE & GUE+) Benchmark",
+      "accession": null,
+      "source": "MAGICS-LAB / GUE",
+      "organism": "Multi-species (Human, Mouse, Yeast, Virus, Fungi)",
+      "assembly": "Multiple",
+      "modality": "Multi-task genomic sequences",
+      "size": "28 GUE + 8 GUE+ = 36 datasets",
+      "purpose": "external_benchmark",
+      "download_url": "https://github.com/MAGICS-LAB/DNABERT_2",
+      "model_ids": [
+        "dnabert",
+        "dnabert2"
+      ]
+    },
+    {
+      "dataset_id": "encode_165_tfbs",
+      "name": "165 ENCODE ChIP-seq TFBS Datasets (Zeng et al.)",
+      "accession": "UCSC hg19 encodeDCC",
+      "source": "ENCODE / UCSC",
+      "organism": "Homo sapiens",
+      "assembly": "hg19",
+      "modality": "ChIP-seq (101-bp windows)",
+      "size": "165 datasets",
+      "purpose": "training_and_testing",
+      "download_url": "http://hgdownload.cse.ucsc.edu/goldenPath/hg19/encodeDCC/",
+      "model_ids": [
+        "bert_tfbs",
+        "tfbs_finder"
+      ]
+    },
+    {
+      "dataset_id": "nyxbind_690_159",
+      "name": "690 ENCODE ChIP-seq (160 TFs, 91 cell types) & 159 Benchmark Subset + 33 JASPAR Motifs",
+      "accession": "UCSC hg19 encodeDCC",
+      "source": "ENCODE / JASPAR",
+      "organism": "Homo sapiens",
+      "assembly": "hg19",
+      "modality": "ChIP-seq",
+      "size": "690 pretraining / 159 fine-tuning / 33 JASPAR",
+      "purpose": "contrastive_pretraining_and_benchmark",
+      "download_url": "https://github.com/ai4nucleome/NyxBind",
+      "model_ids": [
+        "nyxbind"
+      ]
+    },
+    {
+      "dataset_id": "transbind_pdna",
+      "name": "Protein-DNA Binding Benchmarks (PDNA-224, PDNA-316, PDNA-543, PDNA-41, DNA-573, DNA-129)",
+      "accession": "Zenodo:10215073",
+      "source": "PDB / Zenodo",
+      "organism": "Multi-species (protein)",
+      "assembly": "NA (protein sequences)",
+      "modality": "Protein amino acid sequences",
+      "size": "Multiple benchmark splits",
+      "purpose": "training_and_evaluation",
+      "download_url": "https://zenodo.org/records/10215073",
+      "model_ids": [
+        "transbind"
+      ]
+    }
+  ],
+  "tf_associations": [
+    {
+      "model_id": "bpnet",
+      "tfs": [
+        "Oct4",
+        "Sox2",
+        "Nanog",
+        "Klf4"
+      ],
+      "organism": "Mus musculus",
+      "source": "BP-net.pdf p.15"
+    },
+    {
+      "model_id": "virtual_chipseq",
+      "tfs": [
+        "CTCF",
+        "CEBPB",
+        "E2F6",
+        "EGR1",
+        "FOXA1",
+        "GABPA",
+        "JUND",
+        "MAX",
+        "REST",
+        "TAF1",
+        "(+26 more with MCC>0.3)"
+      ],
+      "organism": "Homo sapiens",
+      "source": "VIRTUAL-ChIP-seq.pdf p.2-3,11"
+    },
+    {
+      "model_id": "nyxbind",
+      "tfs": [
+        "160 ENCODE TFs (incl. CTCFL, FOXA1, FOSL1, GATA2 highlighted in Fig.2/S4)"
+      ],
+      "organism": "Homo sapiens",
+      "source": "NyxBind.pdf p.4,6"
+    },
+    {
+      "model_id": "transbind",
+      "tfs": [
+        "NA \u2014 predicts generic DNA-binding proteins & residues, not specific genomic TFs"
+      ],
+      "organism": "Multi-species",
+      "source": "transBIND.pdf p.1"
+    }
+  ]
+}
