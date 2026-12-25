@@ -1,4 +1,4 @@
-# BindIQ — Transcription Factor & DNA-Binding Model Explorer
+# BindIQ - Transcription Factor & DNA-Binding Model Explorer
 
 **BindIQ** (built on **TF Data Explorer**) is a full-stack scientific curation and benchmarking platform for computational models of transcription factor binding sites (TFBS) and protein–DNA binding.
 
