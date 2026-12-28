@@ -437,9 +437,20 @@ export default function ModelDetailPage() {
               {formatModelRole(model.model_role)}
             </Badge>
             {model.prediction_domain && (
-              <Badge variant={getDomainVariant(model.prediction_domain)} size="md">
-                {formatPredictionDomain(model.prediction_domain)}
-              </Badge>
+              model.model_key === "deepbind" || model.name === "DeepBind" ? (
+                <InfoTooltip
+                  text="DeepBind predicts DNA- and RNA-binding sequence specificity through assay-specific binding scores. Binary TFBS classification represents the curated ENCODE evaluation context, not its entire capability."
+                  label={
+                    <Badge variant={getDomainVariant(model.prediction_domain)} size="md">
+                      {formatPredictionDomain(model.prediction_domain)}
+                    </Badge>
+                  }
+                />
+              ) : (
+                <Badge variant={getDomainVariant(model.prediction_domain)} size="md">
+                  {formatPredictionDomain(model.prediction_domain)}
+                </Badge>
+              )
             )}
           </div>
 
