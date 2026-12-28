@@ -3,6 +3,8 @@
 import React, { useState, useRef, useEffect, useCallback } from "react";
 
 export const METRIC_DEFINITIONS: Record<string, string> = {
+  "ACC / MCC / PR-AUC / ROC-AUC":
+    "Accuracy (proportion correct), Matthews Correlation Coefficient (-1 to 1), Precision-Recall AUC (0 to 1), and ROC-AUC (0 to 1).",
   auROC: "Area Under the Receiver Operating Characteristic Curve (threshold-independent binary discrimination; 0.5 random, 1.0 perfect).",
   AUROC: "Area Under the Receiver Operating Characteristic Curve (threshold-independent binary discrimination; 0.5 random, 1.0 perfect).",
   "ROC-AUC": "Area Under the Receiver Operating Characteristic Curve.",

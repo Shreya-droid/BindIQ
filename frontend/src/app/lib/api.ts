@@ -231,8 +231,74 @@ export function formatComparisonGroup(group: string): string {
       "AlphaGenome ENCODE ChIP-TF Track Benchmark (128-bp & 32-bp Bins)",
     alphagenome_spi1_bqtl_zeroshot:
       "AlphaGenome Zero-Shot SPI1 bQTL Variant Effect Benchmark",
+    trafica_dream5_pbm_affinity:
+      "TRAFICA DREAM5 PBM TF–DNA Binding Affinity (66 Mouse TFs)",
+    boltznet_ecoli_chip_coverage:
+      "BoltzNet E. coli K-12 Library-ChIP Coverage (PdhR, GSE268698)",
+    probound_gr_energy_agreement:
+      "ProBound IMR90 GR In Vivo vs In Vitro Binding Energy (PRJEB7372)",
+    deeppbs_structure_pwm_specificity:
+      "DeepPBS 3D Structure-to-PWM Specificity Benchmark (130 Held-Out Chains)",
+    deepbind_encode_506_auroc:
+      "DeepBind ENCODE ChIP-seq AUROC Benchmark (506 Experiments, 137 TFs)",
   };
   return map[group] || group.replace(/_/g, " ");
+}
+
+const HYBRID_BADGE_MAP: Record<string, string> = {
+  bert_tfbs: "Hybrid (Transformer + CNN)",
+  "bert-tfbs": "Hybrid (Transformer + CNN)",
+  tfbs_finder: "Hybrid (Transformer + CNN)",
+  "tfbs-finder": "Hybrid (Transformer + CNN)",
+  transbind: "Hybrid (Transformer + Inception CNN)",
+  epixformer: "Hybrid (CNN + Transformer)",
+  deeptfbs: "Hybrid (CNN + BiLSTM + Attention)",
+  hample: "Hybrid (CNN + PLE + Attention)",
+  bioseq2seq: "Hybrid (CNN + Transformer)",
+  alphagenome: "Hybrid (CNN U-Net + Transformer)",
+};
+
+const BIOPHYSICAL_BADGE_MAP: Record<string, string> = {
+  boltznet: "Biophysical (CNN + Feed-forward NN)",
+  probound: "Biophysical (Statistical-Mechanical Model)",
+};
+
+const GRAPH_BADGE_MAP: Record<string, string> = {
+  deeppbs: "Graph (Geometric GNN)",
+};
+
+const MODEL_TYPE_TOOLTIP_MAP: Record<string, string> = {
+  deeppbs:
+    "Geometric Graph Neural Network using protein spatial graphs and bipartite geometric convolutions to model protein–DNA interactions.",
+};
+
+export function formatModelTypeBadge(
+  modelType: string | null | undefined,
+  modelKeyOrName?: string | null
+): string {
+  if (!modelType) return "Model";
+  const lowerType = modelType.toLowerCase();
+  if (lowerType === "hybrid" && modelKeyOrName) {
+    const mapped = HYBRID_BADGE_MAP[modelKeyOrName.trim().toLowerCase()];
+    if (mapped) return mapped;
+  }
+  if (lowerType === "biophysical" && modelKeyOrName) {
+    const mapped = BIOPHYSICAL_BADGE_MAP[modelKeyOrName.trim().toLowerCase()];
+    if (mapped) return mapped;
+  }
+  if (lowerType === "graph" && modelKeyOrName) {
+    const mapped = GRAPH_BADGE_MAP[modelKeyOrName.trim().toLowerCase()];
+    if (mapped) return mapped;
+  }
+  return modelType;
+}
+
+export function getModelTypeBadgeTooltip(
+  modelType: string | null | undefined,
+  modelKeyOrName?: string | null
+): string | undefined {
+  if (!modelType || !modelKeyOrName) return undefined;
+  return MODEL_TYPE_TOOLTIP_MAP[modelKeyOrName.trim().toLowerCase()];
 }
 
 export function getPrimaryResourceMeta(model: {

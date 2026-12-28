@@ -1,15 +1,19 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   formatModelRole,
+  formatModelTypeBadge,
   formatPredictionDomain,
+  getModelTypeBadgeTooltip,
   getModels,
   getPapers,
   getPrimaryResourceMeta,
   getStats,
 } from "../lib/api";
+import { InfoTooltip } from "../components/Tooltip";
 import {
   ComputationalModelSummary,
   DashboardStats,
@@ -25,23 +29,47 @@ import {
 import { ExternalLink } from "../components/ExternalLink";
 import ModelComparison from "../components/ModelComparison";
 
-export default function ModelsPage() {
+function ModelsPageContent() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const tabParam = searchParams.get("tab");
+  const typeParam = searchParams.get("type");
+  const activeTab: "models" | "papers" | "compare" =
+    tabParam === "papers" || tabParam === "compare" ? tabParam : "models";
+
+  const handleTabChange = (tab: "models" | "papers" | "compare") => {
+    if (tab === "models") {
+      router.push("/models", { scroll: false });
+    } else {
+      router.push(`/models?tab=${tab}`, { scroll: false });
+    }
+  };
+
   const [models, setModels] = useState<ComputationalModelSummary[]>([]);
   const [papers, setPapers] = useState<Paper[]>([]);
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState<number>(0);
-
-  const [activeTab, setActiveTab] = useState<"models" | "papers" | "compare">(
-    "models"
-  );
-  const [selectedType, setSelectedType] = useState<string>("ALL");
+  const selectedType = typeParam ? typeParam : "ALL";
   const [selectedRole, setSelectedRole] = useState<string>("ALL");
   const [selectedDomain, setSelectedDomain] = useState<string>("ALL");
   const [selectedOrganism, setSelectedOrganism] = useState<string>("ALL");
   const [selectedModality, setSelectedModality] = useState<string>("ALL");
   const [searchQuery, setSearchQuery] = useState<string>("");
+
+  const handleTypeChange = (type: string) => {
+    setSelectedRole("ALL");
+    setSelectedDomain("ALL");
+    setSelectedOrganism("ALL");
+    setSelectedModality("ALL");
+    setSearchQuery("");
+    if (type === "ALL") {
+      router.push("/models", { scroll: false });
+    } else {
+      router.push(`/models?type=${encodeURIComponent(type)}`, { scroll: false });
+    }
+  };
 
   useEffect(() => {
     let ignore = false;
@@ -86,7 +114,9 @@ export default function ModelsPage() {
   };
 
   const handleResetFilters = () => {
-    setSelectedType("ALL");
+    if (typeParam) {
+      router.push("/models", { scroll: false });
+    }
     setSelectedRole("ALL");
     setSelectedDomain("ALL");
     setSelectedOrganism("ALL");
@@ -256,7 +286,7 @@ export default function ModelsPage() {
         {/* Tab Switcher */}
         <div className="flex items-center p-1 bg-slate-100 dark:bg-slate-800 rounded-xl self-start sm:self-auto border border-slate-200 dark:border-slate-700">
           <button
-            onClick={() => setActiveTab("models")}
+            onClick={() => handleTabChange("models")}
             className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
               activeTab === "models"
                 ? "bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-xs"
@@ -266,7 +296,7 @@ export default function ModelsPage() {
             Models ({models.length})
           </button>
           <button
-            onClick={() => setActiveTab("papers")}
+            onClick={() => handleTabChange("papers")}
             className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
               activeTab === "papers"
                 ? "bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-xs"
@@ -276,7 +306,7 @@ export default function ModelsPage() {
             Publications ({papers.length})
           </button>
           <button
-            onClick={() => setActiveTab("compare")}
+            onClick={() => handleTabChange("compare")}
             className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
               activeTab === "compare"
                 ? "bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-xs"
@@ -319,9 +349,9 @@ export default function ModelsPage() {
                   {dynamicTypes.map((type) => (
                     <button
                       key={type}
-                      onClick={() => setSelectedType(type)}
+                      onClick={() => handleTypeChange(type)}
                       className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors cursor-pointer ${
-                        selectedType === type
+                        selectedType.toLowerCase() === type.toLowerCase()
                           ? "bg-indigo-600 text-white shadow-xs"
                           : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
                       }`}
@@ -451,10 +481,15 @@ export default function ModelsPage() {
                           </div>
                         </div>
 
-                        <div className="flex flex-col items-end gap-1">
-                          <Badge variant={getModelTypeVariant(model.model_type)}>
-                            {model.model_type || "Model"}
-                          </Badge>
+                        <div className="flex flex-col items-end gap-1 max-w-[55%]">
+                          <InfoTooltip
+                            text={getModelTypeBadgeTooltip(model.model_type, model.model_key || model.name)}
+                            label={
+                              <Badge variant={getModelTypeVariant(model.model_type)} className="text-center">
+                                {formatModelTypeBadge(model.model_type, model.model_key || model.name)}
+                              </Badge>
+                            }
+                          />
                           <Badge variant={getRoleVariant(model.model_role)}>
                             {formatModelRole(model.model_role)}
                           </Badge>
@@ -667,7 +702,20 @@ export default function ModelsPage() {
       )}
 
       {/* TAB 3: MODEL COMPARISON */}
-      {activeTab === "compare" && <ModelComparison models={models} />}
+      {activeTab === "compare" && (
+        <ModelComparison
+          models={models}
+          onBackToModels={() => handleTabChange("models")}
+        />
+      )}
     </div>
+  );
+}
+
+export default function ModelsPage() {
+  return (
+    <Suspense fallback={<LoadingSkeleton type="cards" />}>
+      <ModelsPageContent />
+    </Suspense>
   );
 }

@@ -8,11 +8,25 @@ from app.migrations import run_migrations
 from app.routers import datasets, evaluations, models, papers, tfs
 from app.services.stats import get_dashboard_stats
 
-app = FastAPI(
-    title="TF Data Explorer API",
-    description="REST API for exploring transcription factor binding models, papers, and datasets.",
-    version="0.1.0",
-)
+def create_app() -> FastAPI:
+    docs_enabled = os.getenv("ENABLE_API_DOCS", "false").strip().lower() in {
+        "1",
+        "true",
+        "yes",
+        "on",
+    }
+    application = FastAPI(
+        title="TF Data Explorer API",
+        description="REST API for exploring transcription factor binding models, papers, and datasets.",
+        version="0.1.0",
+        docs_url="/docs" if docs_enabled else None,
+        redoc_url="/redoc" if docs_enabled else None,
+        openapi_url="/openapi.json" if docs_enabled else None,
+    )
+    return application
+
+
+app = create_app()
 
 # CORS configuration: preserve localhost and allow production overrides via env
 default_origins = [

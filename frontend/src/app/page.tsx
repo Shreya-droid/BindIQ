@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   formatModelRole,
+  formatModelTypeBadge,
   formatPredictionDomain,
   getModels,
   getPrimaryResourceMeta,
@@ -243,9 +244,13 @@ export default function DashboardPage() {
                 ([type, count]) => {
                   const pct = formatPct(count, stats.total_models || 1);
                   return (
-                    <div key={type} className="space-y-1">
+                    <Link
+                      key={type}
+                      href={`/models?type=${encodeURIComponent(type)}`}
+                      className="block space-y-1 rounded-lg p-1.5 -mx-1.5 hover:bg-slate-50 dark:hover:bg-slate-800/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 transition-colors cursor-pointer group"
+                    >
                       <div className="flex justify-between items-start gap-2 text-xs font-medium">
-                        <span className="text-slate-700 dark:text-slate-300">
+                        <span className="text-slate-700 dark:text-slate-300 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
                           {type}
                         </span>
                         <span className="text-slate-500 dark:text-slate-400 font-mono text-[11px] shrink-0 whitespace-nowrap">
@@ -254,11 +259,11 @@ export default function DashboardPage() {
                       </div>
                       <div className="h-2 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
                         <div
-                          className="h-full bg-indigo-600 dark:bg-indigo-500 rounded-full transition-all duration-500"
+                          className="h-full bg-indigo-600 dark:bg-indigo-500 group-hover:bg-indigo-500 dark:group-hover:bg-indigo-400 rounded-full transition-all duration-500"
                           style={{ width: `${pct}%` }}
                         ></div>
                       </div>
-                    </div>
+                    </Link>
                   );
                 }
               )
@@ -485,9 +490,9 @@ export default function DashboardPage() {
                           </div>
                         )}
                       </td>
-                      <td className="py-3 px-3 whitespace-nowrap">
+                      <td className="py-3 px-3">
                         <Badge variant={getModelTypeVariant(model.model_type)}>
-                          {model.model_type || "Model"}
+                          {formatModelTypeBadge(model.model_type, model.model_key || model.name)}
                         </Badge>
                       </td>
                       <td className="py-3 px-3">

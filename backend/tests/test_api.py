@@ -33,17 +33,19 @@ def test_stats_returns_dynamic_counts_and_filters(client):
     r = client.get("/api/v1/stats")
     assert r.status_code == 200
     data = r.json()
-    assert data["total_papers"] == 15
-    assert data["total_models"] == 14
+    assert data["total_papers"] == 20
+    assert data["total_models"] == 19
     assert data["total_tfs"] == 9
-    assert data["total_datasets"] == 14
-    assert data["total_architecture_specs"] == 18
-    assert data["total_evaluations"] == 64
+    assert data["total_datasets"] == 19
+    assert data["total_architecture_specs"] == 23
+    assert data["total_evaluations"] == 71
     assert data["model_type_breakdown"] == {
-        "CNN": 2,
+        "Biophysical": 2,
+        "CNN": 3,
+        "Graph": 1,
         "Hybrid": 8,
         "MLP": 1,
-        "Transformer": 3,
+        "Transformer": 4,
     }
     assert "protein_dna_binding" in data["prediction_domain_breakdown"]
     assert "filters" in data
@@ -58,7 +60,7 @@ def test_list_papers_and_bpnet_correction(client):
     r = client.get("/api/v1/papers/")
     assert r.status_code == 200
     papers = r.json()
-    assert len(papers) == 15
+    assert len(papers) == 20
     bpnet_paper = client.get("/api/v1/papers/1").json()
     assert bpnet_paper["doi"] == "10.1038/s41588-021-00782-6"
     assert bpnet_paper["pubmed_id"] == "33603233"
@@ -78,13 +80,14 @@ def test_list_all_eight_models(client):
     r = client.get("/api/v1/models/")
     assert r.status_code == 200
     models = r.json()
-    assert len(models) == 14
+    assert len(models) == 19
     names = {m["name"] for m in models}
     assert names == {
         "BPNet", "Virtual ChIP-seq", "DNABERT", "DNABERT-2",
         "BERT-TFBS", "TFBS-Finder", "TransBind", "NyxBind",
         "EpiXFormer", "maxATAC", "deepTFBS", "HAMPLE",
         "BioSeq2Seq", "AlphaGenome",
+        "TRAFICA", "BoltzNet", "ProBound", "DeepPBS", "DeepBind",
     }
 
 
@@ -131,7 +134,7 @@ def test_klf4_uniprot_corrected_and_bpnet_tf_links(client):
     assert "98.24M" in (tfbs_finder["num_parameters"] or "")
     assert len(tfbs_finder["evaluations"]) == 6
     bpnet_evals = client.get("/api/v1/models/1").json()["evaluations"]
-    assert any("Spearman r" in e["metric_name"] and e["metric_value"] == "0.62" for e in bpnet_evals)
+    assert any("Spearman r" in e["metric_name"] and e["metric_value"] == "0.625" for e in bpnet_evals)
     assert any("31/33" in e["metric_value"] for e in nyxbind["evaluations"])
 
 
@@ -168,7 +171,7 @@ def test_architecture_and_evaluation_endpoints(client):
 
 def test_filter_models_by_type_and_role(client):
     assert len(client.get("/api/v1/models/?model_type=MLP").json()) == 1
-    assert len(client.get("/api/v1/models/?model_role=foundation_model").json()) == 3
+    assert len(client.get("/api/v1/models/?model_role=foundation_model").json()) == 4
 
 
 # ---------------------------------------------------------------------------
@@ -184,7 +187,7 @@ def test_tfs_and_datasets_preserved(client):
 
 def test_dataset_model_many_to_many_associations(client):
     datasets = client.get("/api/v1/datasets/").json()
-    assert len(datasets) == 14
+    assert len(datasets) == 19
     encode_165 = next(d for d in datasets if "165 ENCODE" in d["name"])
     assert {m["name"] for m in encode_165["associated_models"]} == {
         "BERT-TFBS", "TFBS-Finder", "NyxBind", "DNABERT", "DNABERT-2"
@@ -198,7 +201,7 @@ def test_dataset_model_many_to_many_associations(client):
     tfbs_finder = next(m for m in client.get("/api/v1/models/").json() if m["name"] == "TFBS-Finder")
     filtered = client.get(f"/api/v1/datasets/?model_id={tfbs_finder['id']}").json()
     assert any("165 ENCODE" in d["name"] for d in filtered)
-    assert len(client.get("/api/v1/datasets/").json()) == 14
+    assert len(client.get("/api/v1/datasets/").json()) == 19
 
 
 # ---------------------------------------------------------------------------
@@ -214,7 +217,7 @@ def test_migration_and_seed_idempotency(patch_db_engine):
     Session = sessionmaker(bind=patch_db_engine)
     with Session() as db:
         seed_database(db)
-        assert db.query(ComputationalModel).count() == 14
+        assert db.query(ComputationalModel).count() == 19
 
 
 def test_batch1_scientific_reconciliation_regressions(client):
@@ -310,7 +313,7 @@ def test_batch0_extra_specs_json_and_taxonomy_schema():
 def test_model_dataset_roles_and_reciprocal_consistency(client):
     """Verify scientific association roles, nested API roles, and 64 evaluations preservation."""
     datasets = {d["id"]: d for d in client.get("/api/v1/datasets/").json()}
-    assert len(datasets) == 14
+    assert len(datasets) == 19
 
     # Check 165 ENCODE (id=6) roles
     ds6_roles = {m["name"]: m["role"] for m in datasets[6]["associated_models"]}
@@ -345,9 +348,9 @@ def test_model_dataset_roles_and_reciprocal_consistency(client):
             seen_ids.add(m["id"])
             assert m["role"] is not None
             total_pairs += 1
-    assert total_pairs == 23
+    assert total_pairs == 29
 
-    for mid in [2, 3, 4, 5, 8, 10, 13]:
+    for mid in [2, 3, 4, 5, 8, 10, 13, 15, 16, 17, 18, 19]:
         m_detail = client.get(f"/api/v1/models/{mid}").json()
         for ds in m_detail["associated_datasets"]:
             assert ds["role"] is not None
@@ -356,8 +359,26 @@ def test_model_dataset_roles_and_reciprocal_consistency(client):
             for nested_m in ds["associated_models"]:
                 assert nested_m["role"] == expected[nested_m["id"]]
 
-    # Preserve all 64 evaluation records
+    # Preserve all 71 evaluation records across 19 models
     evals = client.get("/api/v1/evaluations/?limit=200").json()
-    assert len(evals) == 64
+    assert len(evals) == 71
+
+
+def test_api_docs_disabled_by_default_and_enabled_via_env(monkeypatch):
+    from fastapi.testclient import TestClient
+    import main as main_mod
+
+    monkeypatch.delenv("ENABLE_API_DOCS", raising=False)
+    prod_app = main_mod.create_app()
+    prod_client = TestClient(prod_app)
+    for doc_path in ("/docs", "/redoc", "/openapi.json"):
+        assert prod_client.get(doc_path).status_code == 404
+
+    monkeypatch.setenv("ENABLE_API_DOCS", "true")
+    dev_app = main_mod.create_app()
+    dev_client = TestClient(dev_app)
+    for doc_path in ("/docs", "/redoc", "/openapi.json"):
+        assert dev_client.get(doc_path).status_code == 200
+
 
 

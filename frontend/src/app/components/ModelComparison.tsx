@@ -5,10 +5,12 @@ import Link from "next/link";
 import {
   formatComparisonGroup,
   formatModelRole,
+  formatModelTypeBadge,
   formatPredictionDomain,
   getComparisonGroups,
   getEvaluations,
   getModelById,
+  getModelTypeBadgeTooltip,
 } from "../lib/api";
 import {
   ArchitectureSpec,
@@ -27,6 +29,7 @@ import { InfoTooltip, getMetricTooltip, splitParamDisplay } from "./Tooltip";
 
 interface ModelComparisonProps {
   models: ComputationalModelSummary[];
+  onBackToModels?: () => void;
 }
 
 function summarizeLayerCount(specs: ArchitectureSpec[], kind: "cnn" | "transformer" | "mlp"): string {
@@ -61,7 +64,7 @@ function summarizeLayerCount(specs: ArchitectureSpec[], kind: "cnn" | "transform
   return mSpecs.map((s) => s.mlp_hidden_layers).join("; ");
 }
 
-export default function ModelComparison({ models }: ModelComparisonProps) {
+export default function ModelComparison({ models, onBackToModels }: ModelComparisonProps) {
   const [selectedIds, setSelectedIds] = useState<number[]>(() =>
     models.slice(0, 3).map((m) => m.id)
   );
@@ -152,6 +155,25 @@ export default function ModelComparison({ models }: ModelComparisonProps) {
 
   return (
     <div className="space-y-6">
+      <div>
+        {onBackToModels ? (
+          <button
+            type="button"
+            onClick={onBackToModels}
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400 transition-colors cursor-pointer"
+          >
+            <span>&larr;</span> Back to Models
+          </button>
+        ) : (
+          <Link
+            href="/models"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-400 transition-colors"
+          >
+            <span>&larr;</span> Back to Models
+          </Link>
+        )}
+      </div>
+
       {/* Model Selector */}
       <div className="p-5 bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -178,6 +200,7 @@ export default function ModelComparison({ models }: ModelComparisonProps) {
               <button
                 key={m.id}
                 onClick={() => toggleModel(m.id)}
+                title={getModelTypeBadgeTooltip(m.model_type, m.model_key || m.name)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all cursor-pointer inline-flex items-center gap-1.5 ${
                   active
                     ? "bg-blue-600 text-white border-blue-600 shadow-xs"
@@ -186,7 +209,7 @@ export default function ModelComparison({ models }: ModelComparisonProps) {
               >
                 <span>{m.name}</span>
                 <span className="text-[10px] opacity-80">
-                  ({m.model_type})
+                  ({formatModelTypeBadge(m.model_type, m.model_key || m.name)})
                 </span>
               </button>
             );
@@ -238,9 +261,14 @@ export default function ModelComparison({ models }: ModelComparisonProps) {
                 </td>
                 {selectedModels.map((m) => (
                   <td key={m.id} className="py-2.5 px-3">
-                    <Badge variant={getModelTypeVariant(m.model_type)}>
-                      {m.model_type || "NR"}
-                    </Badge>
+                    <InfoTooltip
+                      text={getModelTypeBadgeTooltip(m.model_type, m.model_key || m.name)}
+                      label={
+                        <Badge variant={getModelTypeVariant(m.model_type)}>
+                          {formatModelTypeBadge(m.model_type, m.model_key || m.name)}
+                        </Badge>
+                      }
+                    />
                   </td>
                 ))}
               </tr>

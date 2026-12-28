@@ -73,12 +73,12 @@ export default function Sidebar() {
           <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 via-blue-600 to-cyan-500 flex items-center justify-center text-white font-bold text-xl shadow-md">
             TF
           </div>
-          <div>
+          <div className="min-w-0">
             <h1 className="font-bold text-base tracking-tight text-slate-900 dark:text-white leading-tight">
               TF Data Explorer
             </h1>
-            <p className="text-xs text-slate-500 dark:text-slate-400 font-mono">
-              Genomics AI Platform
+            <p className="text-xs text-slate-500 dark:text-slate-400 font-mono leading-snug">
+              Computational Genomics Platform
             </p>
           </div>
         </div>

@@ -12,3 +12,5 @@ services:
         value: http://localhost:3000,http://127.0.0.1:3000,https://tf-data-explorer.vercel.app
       - key: FRONTEND_URL
         value: https://tf-data-explorer.vercel.app
+      - key: ENABLE_API_DOCS
+        value: "false"

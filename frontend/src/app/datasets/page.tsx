@@ -118,6 +118,41 @@ function getDatasetAssociationMeta(ds: Dataset): {
       tooltip: "Verified from AlphaGenome_tables.xlsx Supplementary Table 2 (757 raw case-sensitive unique Target label symbols: 751 human + 45 mouse with 39 shared; 756 case-insensitive; 0 missing). 1,744 is the track count across biosamples.",
     };
   }
+  if (name.includes("TRAFICA")) {
+    return {
+      heading: "Associated TFs:",
+      text: "66 mouse TFs across 2 alternating DREAM5 PBM arrays",
+      tooltip: "TRAFICA pretrains on human open-chromatin DNA and evaluates TF–DNA binding affinity across 66 mouse TFs on DREAM5 PBM arrays.",
+    };
+  }
+  if (name.includes("BoltzNet")) {
+    return {
+      heading: "Associated TFs:",
+      text: "E. coli K-12 TF compendium (incl. PdhR, AllR, GlnG) + human MAX comparator",
+      tooltip: "GSE268698 covers 9 passing PdhR Library-ChIP experiments; GSE59845 covers the human MAX ChIP-seq comparison.",
+    };
+  }
+  if (name.includes("ProBound")) {
+    return {
+      heading: "Associated TFs:",
+      text: "Human Glucocorticoid Receptor (GR) + SELEX TF binding libraries",
+      tooltip: "PRJEB7372 covers IMR90 GR ChIP-seq/input; GSE175942 covers SELEX-seq, SMiLE-seq, and Kinase-seq assays.",
+    };
+  }
+  if (name.includes("DeepPBS")) {
+    return {
+      heading: "Associated TFs:",
+      text: "130 held-out benchmark protein–DNA complex chains (523 development complexes)",
+      tooltip: "Covers diverse structural TF families across PDB and JASPAR/HOCOMOCO PWMs (e.g., PDB 1A66_A NFAC1_HUMAN).",
+    };
+  }
+  if (name.includes("DeepBind")) {
+    return {
+      heading: "Associated TFs:",
+      text: "137 unique ENCODE TF symbols across 506 ChIP-seq experiments (Table S5)",
+      tooltip: "Audited from Nature Biotech MOESM56_ESM.xlsx Table S5 (506 ENCODE ChIP-seq experiments; curated directory links: GABPA, CTCF).",
+    };
+  }
   return { heading: "Associated TFs:", text: "See dataset description" };
 }
 

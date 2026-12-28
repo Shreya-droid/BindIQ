@@ -1,7 +1,6 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { BACKEND_BASE_URL } from "../lib/api";
 
 const ROUTE_TITLES: Record<string, { title: string; subtitle: string }> = {
   "/": {
@@ -42,23 +41,12 @@ export default function Header() {
         </p>
       </div>
 
-      {/* Action buttons & Docs link */}
+      {/* Status indicator */}
       <div className="flex items-center gap-3 self-end md:self-auto">
         <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 dark:bg-blue-950/80 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
           <span className="w-1.5 h-1.5 rounded-full bg-blue-500"></span>
           Live API Mode
         </span>
-
-        <a
-          href={`${BACKEND_BASE_URL}/docs`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-lg text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition-colors"
-          title="Open FastAPI Swagger Documentation in a new tab"
-        >
-          <span>Swagger Docs</span>
-          <span className="text-[10px]">↗</span>
-        </a>
       </div>
     </header>
   );

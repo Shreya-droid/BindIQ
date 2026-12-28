@@ -6,8 +6,10 @@ import Link from "next/link";
 import {
   formatComparisonGroup,
   formatModelRole,
+  formatModelTypeBadge,
   formatPredictionDomain,
   getModelById,
+  getModelTypeBadgeTooltip,
   getPrimaryResourceMeta,
 } from "../../lib/api";
 import {
@@ -242,6 +244,9 @@ function ArchitectureCard({
           script_discrepancy: "Script Discrepancy",
           attention_block_breakdown: "Attention Block Breakdown",
           epigenomic_tracks: "Epigenomic Tracks",
+          encode_experiments_audited: "ENCODE Experiments Audited",
+          unique_encode_tf_symbols: "Unique ENCODE TF Symbols",
+          dna_representation: "DNA Representation",
         };
         const formatKey = (k: string) =>
           LABEL_OVERRIDES[k] ||
@@ -341,6 +346,35 @@ export default function ModelDetailPage() {
     return model.paper ? [model.paper] : [];
   }, [model]);
 
+  const [copiedCmd, setCopiedCmd] = useState(false);
+
+  const handleCopyInstall = async (cmd: string) => {
+    try {
+      if (navigator?.clipboard?.writeText) {
+        await navigator.clipboard.writeText(cmd);
+      } else {
+        throw new Error("Clipboard API unavailable");
+      }
+      setCopiedCmd(true);
+    } catch {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = cmd;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        setCopiedCmd(true);
+      } catch {
+        setCopiedCmd(false);
+      }
+    }
+    setTimeout(() => setCopiedCmd(false), 2000);
+  };
+
   if (loading) return <LoadingSkeleton type="detail" />;
 
   if (error || !model) {
@@ -391,9 +425,14 @@ export default function ModelDetailPage() {
                 {model.version}
               </span>
             )}
-            <Badge variant={getModelTypeVariant(model.model_type)} size="md">
-              {model.model_type || "Model"}
-            </Badge>
+            <InfoTooltip
+              text={getModelTypeBadgeTooltip(model.model_type, model.model_key || model.name)}
+              label={
+                <Badge variant={getModelTypeVariant(model.model_type)} size="md">
+                  {formatModelTypeBadge(model.model_type, model.model_key || model.name)}
+                </Badge>
+              }
+            />
             <Badge variant={getRoleVariant(model.model_role)} size="md">
               {formatModelRole(model.model_role)}
             </Badge>
@@ -523,7 +562,11 @@ export default function ModelDetailPage() {
           {model.zenodo_url && model.zenodo_url !== res?.href && (
             <ExternalLink
               href={model.zenodo_url}
-              label="Archived Software"
+              label={
+                model.zenodo_url.includes("figshare")
+                  ? "Weights & Data (Figshare)"
+                  : "Archived Software"
+              }
               variant="button"
               className="w-full bg-indigo-600 hover:bg-indigo-700 text-white"
               icon="🗄️"
@@ -554,8 +597,33 @@ export default function ModelDetailPage() {
             />
           )}
           {model.pypi_package && (
-            <div className="px-3 py-1.5 bg-slate-50 dark:bg-slate-800/60 rounded-lg border border-slate-200 dark:border-slate-700 text-center font-mono text-[11px] text-slate-600 dark:text-slate-300">
-              pip install {model.pypi_package}
+            <div className="space-y-1">
+              <button
+                type="button"
+                onClick={() => handleCopyInstall(`pip install ${model.pypi_package}`)}
+                aria-label={`Copy install command: pip install ${model.pypi_package}`}
+                className="w-full px-3 py-1.5 bg-slate-50 hover:bg-slate-100 dark:bg-slate-800/60 dark:hover:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700 font-mono text-[11px] text-slate-600 dark:text-slate-300 flex items-center justify-between gap-2 transition-colors cursor-pointer"
+              >
+                <span className="truncate">pip install {model.pypi_package}</span>
+                <span className="shrink-0 text-[10px] font-sans font-semibold text-indigo-600 dark:text-indigo-400 flex items-center gap-1">
+                  {copiedCmd ? (
+                    "Copied!"
+                  ) : (
+                    <>
+                      <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                      </svg>
+                      Copy
+                    </>
+                  )}
+                </span>
+              </button>
+              {model.model_key === "bpnet" && (
+                <p className="text-[10px] text-slate-500 dark:text-slate-400 text-center">
+                  Official setup: GPU + Docker/AnVIL (see GitHub)
+                </p>
+              )}
             </div>
           )}
         </div>
@@ -663,7 +731,14 @@ export default function ModelDetailPage() {
                             </div>
                           </td>
                           <td className="py-2.5 px-3 text-slate-600 dark:text-slate-300">
-                            {ev.evaluation_split || ev.cross_validation || "Not reported"}
+                            {ev.experimental_conditions ? (
+                              <InfoTooltip
+                                label={ev.evaluation_split || ev.cross_validation || "Not reported"}
+                                text={ev.experimental_conditions}
+                              />
+                            ) : (
+                              ev.evaluation_split || ev.cross_validation || "Not reported"
+                            )}
                           </td>
                           <td className="py-2.5 px-3 text-[11px] text-slate-500">
                             {ev.source_reference}
@@ -827,7 +902,7 @@ export default function ModelDetailPage() {
                 </div>
               ) : (
                 <p className="text-slate-400 italic text-xs">
-                  No individual curated TF entries linked in the 7-TF directory (GUE includes 5 human and 5 mouse TF-binding datasets).
+                  No individual curated TF entries linked in the curated TF directory for this model.
                 </p>
               )}
             </div>
