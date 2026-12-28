@@ -71,7 +71,7 @@ fi
 
 RSYNC_EXCLUDES=(
   --exclude '.git/'
-  --exclude 'README.md'
+  --exclude '/README.md'
   --exclude '.gitignore'
   --exclude 'node_modules/'
   --exclude '.next/'
@@ -83,6 +83,8 @@ RSYNC_EXCLUDES=(
   --exclude '*.db-shm'
   --exclude '*.db-journal'
   --exclude 'backend/data/tf_explorer.db'
+  --exclude 'backend/scripts/scientific_extraction/'
+  --exclude 'scripts/scientific_extraction/intermediate_evidence/'
   --exclude 'tsconfig.tsbuildinfo'
   --exclude '.DS_Store'
   --exclude '.env'
