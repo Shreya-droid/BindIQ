@@ -90,6 +90,10 @@ RSYNC_EXCLUDES=(
   --exclude '.env.*.local'
   --exclude 'scripts/sync_from_upstream.sh'
   --exclude 'scripts/update_bindiq.sh'
+  --exclude '--screenshots-dir/'
+  --exclude 'SCIENTIFIC_AUDIT_MATRIX_v1.csv'
+  --exclude 'SCIENTIFIC_AUDIT_MATRIX_v2.csv'
+  --exclude 'SCIENTIFIC_AUDIT_MATRIX_v3.csv'
 )
 
 if [[ "$RESUME_APPLIED" == false ]]; then
